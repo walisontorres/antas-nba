@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antas NBA</title>
+<style>
+body{margin:0;padding:16px;background:#10141c;color:#eef;font:16px system-ui,sans-serif;max-width:640px;margin:auto}
+h1{margin:0}small{color:#9aa4b8}
+select{width:100%;padding:12px;margin:16px 0;font-size:16px;border-radius:10px;background:#1b2230;color:#eef;border:0}
+.r{background:#1b2230;border-radius:14px;padding:12px;margin:8px 0}.r b{color:#ff9f43}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid #2a3345;text-align:right}
+td:first-child,th:first-child{text-align:left}
+</style></head><body>
+<h1>🏀 Antas NBA</h1><small id="info">Carregando…</small>
+<select id="sel" aria-label="Time"></select>
+<h2>Caixa de entrada do GM</h2><div id="msgs"></div>
+<h2>Elenco</h2><table id="tab"></table>
+<script>
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('dados.json', {cache:'no-store'}).then(r => r.json()).then(d => {
+  el('info').textContent = d.liga + ' · atualizado em ' + new Date(d.atualizado).toLocaleString('pt-BR');
+  el('sel').innerHTML = d.times.map((t,i) => `<option value="${i}">${i+1}. ${esc(t.nome)} (${t.v}-${t.d}) · ${esc(t.gm)}</option>`).join('');
+  const mostrar = () => {
+    const t = d.times[el('sel').value];
+    el('msgs').innerHTML = t.recados.map(m => `<div class="r">${m.emoji} <b>${esc(m.de)}</b><br>${esc(m.texto)}</div>`).join('') || 'Vestiário em paz.';
+    el('tab').innerHTML = '<tr><th>Jogador</th><th>Média</th><th>15 dias</th></tr>' + t.elenco.map(j =>
+      `<tr><td>${esc(j.nome)}${j.lesao ? ' 🚑' : ''}<br><small>${esc(j.pos)} · ${esc(j.nba)}</small></td><td>${j.media}</td><td>${j.ult15 || '–'}</td></tr>`).join('');
+  };
+  el('sel').onchange = mostrar; mostrar();
+}).catch(() => el('info').textContent = 'Não consegui carregar os dados.');
+</script></body></html>
