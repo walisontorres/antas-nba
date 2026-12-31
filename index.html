@@ -8,22 +8,35 @@ select{width:100%;padding:12px;margin:16px 0;font-size:16px;border-radius:10px;b
 .r{background:#1b2230;border-radius:14px;padding:12px;margin:8px 0}.r b{color:#ff9f43}
 table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid #2a3345;text-align:right}
 td:first-child,th:first-child{text-align:left}
+.r,.j{display:flex;gap:12px;align-items:center}.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.bar{height:8px;border-radius:8px;background:#2a3345;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%}.t{flex:1}
+.l{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2a3345}.fora{opacity:.45}
 </style></head><body>
 <h1>🏀 Antas NBA</h1><small id="info">Carregando…</small>
 <select id="sel" aria-label="Time"></select>
+<div id="clima" class="r"></div>
 <h2>Caixa de entrada do GM</h2><div id="msgs"></div>
-<h2>Elenco</h2><table id="tab"></table>
+<h2>Última rodada</h2><div id="ult"></div>
+<h2>Elenco</h2><small>Valeu e Banco: pontos dos últimos 14 dias</small><table id="tab"></table>
 <script>
 const el = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const avatar = nome => {
+  const cor = [...nome].reduce((a,c) => a + c.charCodeAt(0), 0) * 37 % 360;
+  const ini = nome.split(' ').slice(0,2).map(p => p[0]).join('');
+  return `<span class="av" style="background:hsl(${cor} 55% 40%)">${esc(ini)}</span>`;
+};
+const medidor = h => `<div class="bar"><i style="width:${h}%;background:hsl(${h*1.2} 70% 50%)"></i></div><small>Satisfação ${h}%</small>`;
 fetch('dados.json', {cache:'no-store'}).then(r => r.json()).then(d => {
   el('info').textContent = d.liga + ' · atualizado em ' + new Date(d.atualizado).toLocaleString('pt-BR');
   el('sel').innerHTML = d.times.map((t,i) => `<option value="${i}">${i+1}. ${esc(t.nome)} (${t.v}-${t.d}) · ${esc(t.gm)}</option>`).join('');
   const mostrar = () => {
     const t = d.times[el('sel').value];
-    el('msgs').innerHTML = t.recados.map(m => `<div class="r">${m.emoji} <b>${esc(m.de)}</b><br>${esc(m.texto)}</div>`).join('') || 'Vestiário em paz.';
-    el('tab').innerHTML = '<tr><th>Jogador</th><th>Média</th><th>15 dias</th></tr>' + t.elenco.map(j =>
-      `<tr><td>${esc(j.nome)}${j.lesao ? ' 🚑' : ''}<br><small>${esc(j.pos)} · ${esc(j.nba)}</small></td><td>${j.media}</td><td>${j.ult15 || '–'}</td></tr>`).join('');
+    el('clima').innerHTML = `<div class="t">Clima do vestiário${medidor(t.humor)}</div>`;
+    el('msgs').innerHTML = t.recados.map(m => `<div class="r">${avatar(m.de)}<div class="t">${m.emoji} <b>${esc(m.de)}</b><br>${esc(m.texto)}${medidor(m.humor)}</div></div>`).join('') || 'Vestiário em paz.';
+    el('ult').innerHTML = t.ultima.map(j => `<div class="l${j.valeu ? '' : ' fora'}"><span>${esc(j.slot)} · ${esc(j.nome)}${j.valeu ? '' : ' (não contou)'}</span><b>${j.pts}</b></div>`).join('') || 'Sem jogos encerrados.';
+    el('tab').innerHTML = '<tr><th>Jogador</th><th>Média</th><th>Valeu</th><th>Banco</th></tr>' + t.elenco.map(j =>
+      `<tr><td><div class="j">${avatar(j.nome)}<span>${esc(j.nome)}${j.lesao ? ' 🚑' : ''}<br><small>${esc(j.pos)} · ${esc(j.nba)}</small></span></div></td><td>${j.media}</td><td>${j.valeu}</td><td>${j.banco || '–'}</td></tr>`).join('');
   };
   el('sel').onchange = mostrar; mostrar();
 }).catch(() => el('info').textContent = 'Não consegui carregar os dados.');
