@@ -3,7 +3,7 @@ on:
   push:
   workflow_dispatch:
   schedule:
-    - cron: "17 */6 * * *"   # a cada 6 horas
+    - cron: "17 11,17,23 * * *"   # 8h17, 14h17 e 20h17 de Brasília
 permissions:
   contents: read
   pages: write
@@ -22,6 +22,10 @@ jobs:
           python-version: "3.12"
       - run: pip install espn_api==1.0.1
       - run: python atualizar.py
+        env:
+          SUPABASE_SECRET: ${{ secrets.SUPABASE_SECRET }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_SENHA: ${{ secrets.GMAIL_SENHA }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
