@@ -1,7 +1,5 @@
-// Preencha depois de criar o projeto no Supabase. A chave "publishable" pode ser pública.
-// NUNCA coloque aqui a chave "secret".
 window.CONFIG = {
-  url: "",     // ex.: "https://abcdefgh.supabase.co"
-  chave: "",   // ex.: "sb_publishable_..."
+  url: "https://fdnkaziuwtjjqomkwfvp.supabase.co",
+  chave: "sb_publishable_ym46Ivykxy-LlA2H3v2_lg_iShXphhi",
   site: "https://walisontorres.github.io/antas-nba"
 };
