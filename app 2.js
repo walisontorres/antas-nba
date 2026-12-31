@@ -1,0 +1,350 @@
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C = window.CONFIG || {};
+// "Manter conectado": marcado, a sessão fica no aparelho; desmarcado, some ao fechar o navegador. A senha nunca é guardada pelo site.
+const lembrar = () => { try { return localStorage.getItem('lembrar') !== 'nao'; } catch { return true; } };
+const memoria = {};
+const cofre = {
+  getItem: k => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return memoria[k] ?? null; } },
+  setItem: (k, v) => { try { (lembrar() ? localStorage : sessionStorage).setItem(k, v); (lembrar() ? sessionStorage : localStorage).removeItem(k); } catch { memoria[k] = v; } },
+  removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { delete memoria[k]; } }
+};
+const db = C.url && C.chave && window.supabase ? window.supabase.createClient(C.url, C.chave, {auth: {storage: cofre}}) : null;
+let D, F, gm = null, aba = 'time', timeSel = 0, periodo = 'ano', busca = '', comparar = [], msgs = [], ordem = 'media', propostas = [];
+const troca = {meu: null, outro: null, envio: [], recebo: []};
+
+const time = id => D.times.find(t => t.id === id);
+const jogadores = () => D.times.flatMap(t => t.elenco.map(j => ({...j, dono: t.nome}))).concat(D.livres.map(j => ({...j, dono: 'Livre'})));
+const cara = h => h >= 75 ? '😄' : h >= 45 ? '😐' : '😡';
+const camisa = (nome, humor) => {
+  const cor = [...nome].reduce((a, c) => a + c.charCodeAt(0), 0) * 37 % 360;
+  const ini = nome.split(' ').slice(0, 2).map(p => p[0]).join('');
+  return `<div class="camisa"><svg viewBox="0 0 46 46" width="46" height="46"><path d="M10 4h8q5 9 10 0h8l1 12 5 3v23H4V19l5-3z" fill="hsl(${cor} 55% 40%)"/><text x="23" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${esc(ini)}</text></svg>${humor == null ? '' : `<span>${cara(humor)}</span>`}</div>`;
+};
+const medidor = h => `<div class="bar"><i style="width:${h}%;background:hsl(${h * 1.2} 70% 50%)"></i></div><small>Satisfação ${h}%</small>`;
+
+/* ---------- Vestiário ---------- */
+function telaTime() {
+  const t = D.times[timeSel];
+  return `<select id="sel" aria-label="Time">${D.times.map((t, i) => `<option value="${i}" ${i == timeSel ? 'selected' : ''}>${i + 1}. ${esc(t.nome)} (${t.v}-${t.d}) · ${esc(t.gm)}</option>`).join('')}</select>
+  <div class="r">Clima do vestiário${medidor(t.humor)}</div>
+  <h2>Elenco</h2><small>Valeu e Banco: pontos dos últimos 14 dias</small>
+  ${t.elenco.map(j => `<div class="r f">${camisa(j.nome, j.humor)}<div class="t">${esc(j.nome)}${j.lesao ? ' 🚑' : ''}<br><small>${esc(j.pos)} · ${esc(j.nba)} · média ${j.media} · total ${j.st.ano?.tot.FP ?? '–'}${j.pick ? ` · draft ${j.pick}º` : ''}<br>valeu ${j.valeu} · banco ${j.banco}</small>${medidor(j.humor)}<small class="m">${(j.motivos || []).map(([t, v]) => `<span class="${v > 0 ? 'win' : 'neg'}">${v > 0 ? '▲' : '▼'} ${esc(t)}</span>`).join(' ')}</small></div></div>`).join('')}
+  <h2>Última rodada</h2>${t.ultima.map(j => `<div class="l${j.valeu ? '' : ' fora'}"><span>${esc(j.slot)} · ${esc(j.nome)}${j.valeu ? '' : ' (não contou)'}</span><b>${j.pts}</b></div>`).join('') || 'Sem jogos encerrados.'}`;
+}
+
+/* ---------- Prêmios ---------- */
+const telaPremios = () => `<h2>Prêmios do último confronto</h2>` + (D.premios.map(p =>
+  `<div class="r">${p.emoji} <small>${esc(p.titulo)}</small><br><b>${esc(p.quem)}</b><br>${esc(p.detalhe)}</div>`).join('') || 'Ainda não há confronto encerrado.');
+
+/* ---------- Pesquisa e comparação ---------- */
+const PER = {ult: 'Último jogo', d7: '7 dias', d15: '15 dias', d30: '30 dias', ano: 'Temporada'};
+const ROT = {FP: 'Fantasy', J: 'Jogos', MIN: 'Minutos', PTS: 'Pontos', REB: 'Rebotes', AST: 'Assist.', STL: 'Roubos', BLK: 'Tocos', TO: 'Erros', '3PM': 'Bolas de 3', 'FG%': '% arremesso', 'FT%': '% lance livre'};
+const fmt = (k, v) => v == null ? '–' : k.includes('%') ? (v * 100).toFixed(1) + '%' : Math.round(v * 10) / 10;
+const temTotal = k => k !== 'J' && !k.includes('%');
+const melhor = (k, p, q) => p != null && q != null && p !== q && (k === 'TO' ? p < q : p > q) ? 'win' : '';
+function linhas(x, y) {
+  return Object.keys(ROT).map(k => {
+    const cel = (a, b) => `<div><span class="${melhor(k, a[k], b[k])}">${fmt(k, a[k])}</span>${temTotal(k) ? `<br><small class="${melhor(k, a.tot?.[k], b.tot?.[k])}">total ${fmt(k, a.tot?.[k])}</small>` : ''}</div>`;
+    return `${cel(x, y)}<small>${ROT[k]}</small>${cel(y, x)}`;
+  }).join('');
+}
+
+function quadro() {
+  if (comparar.length < 2) return comparar.length ? '<div class="r">Escolha mais um jogador para comparar.</div>' : '';
+  const [a, b] = comparar.map(id => jogadores().find(j => j.id === id));
+  const x = a.st[periodo] || {}, y = b.st[periodo] || {};
+  const cab = j => `<div>${esc(j.nome)}<br><small>${esc(j.pos)} · ${esc(j.nba)} · ${esc(j.dono)}</small></div>`;
+  return `<div class="r cmp">${cab(a)}<div></div>${cab(b)}${linhas(x, y)}</div><button data-limpar>Limpar comparação</button>`;
+}
+function lista() {
+  const q = busca.toLowerCase();
+  const v = j => (ordem === 'total' ? j.st[periodo]?.tot.FP : j.st[periodo]?.FP) ?? -999;
+  return jogadores().filter(j => `${j.nome} ${j.pos} ${j.nba} ${j.dono}`.toLowerCase().includes(q))
+    .sort((a, b) => v(b) - v(a)).slice(0, 60).map(j => {
+      const s = j.st[periodo] || {};
+      return `<div class="r f">${camisa(j.nome, j.humor)}<div class="t">${esc(j.nome)}${j.lesao ? ' 🚑' : ''} <b>${fmt('FP', s.FP)}</b> <small>total ${fmt('FP', s.tot?.FP)}</small><br><small>${esc(j.pos)} · ${esc(j.nba)} · ${esc(j.dono)}<br>${['PTS', 'REB', 'AST', 'STL', 'BLK'].map(k => `${fmt(k, s[k])} ${k} (${fmt(k, s.tot?.[k])})`).join(' · ')}</small></div>
+      <button data-cmp="${j.id}" class="${comparar.includes(j.id) ? 'on' : ''}" aria-label="Comparar">⚖️</button></div>`;
+    }).join('') || 'Ninguém encontrado.';
+}
+const telaPesquisa = () => `<input id="busca" placeholder="Nome, time da NBA, posição ou GM" value="${esc(busca)}">
+  <select id="per" aria-label="Período">${Object.entries(PER).map(([k, n]) => `<option value="${k}" ${k === periodo ? 'selected' : ''}>${n}</option>`).join('')}</select>
+  <select id="ord" aria-label="Ordenar"><option value="media" ${ordem === 'media' ? 'selected' : ''}>Ordenar pela média</option><option value="total" ${ordem === 'total' ? 'selected' : ''}>Ordenar pelo total</option></select>
+  <small>Média por jogo e, entre parênteses, o total. Toque em ⚖️ em dois jogadores para comparar.</small><div id="quadro">${quadro()}</div><div id="lista">${lista()}</div>`;
+
+/* ---------- Login ---------- */
+const telaLogin = () => db ? `<h2>Entrar</h2><form id="login"><input type="email" id="email" placeholder="E-mail" autocomplete="username" required>
+  <input type="password" id="senha" placeholder="Senha" autocomplete="current-password" required>
+  <label class="lembrar"><input type="checkbox" id="lembrar" ${lembrar() ? 'checked' : ''}> Manter conectado neste aparelho</label>
+  <button>Entrar</button></form><div id="erro"></div>`
+  : '<div class="r">O login ainda não foi configurado.</div>';
+const semTime = () => `<div class="r">Sua conta ainda não está ligada a um time. Fale com o comissário.</div><button data-sair>Sair</button>`;
+
+/* ---------- Caixa de mensagens ---------- */
+function sorteia(lista, semente) { return lista[Math.abs(semente) % lista.length]; }
+const giro = {};
+function cartao(m) {
+  const j = time(m.team_id)?.elenco.find(j => j.id === m.player_id);
+  let corpo;
+  if (m.resposta) {
+    const bom = ['reforco', 'voando', 'semana', 'feliz', 'cumprida', 'cumprida_r'].includes(m.tipo);
+    const grupo = m.resposta_tipo === 'promessa' ? (PEDE_REFORCO.includes(m.tipo) ? 'reforco' : 'titular') : m.resposta_tipo + (bom ? '_bom' : '');
+    corpo = `<div class="eu">Você: ${esc(m.resposta)}</div><div class="r">${esc(sorteia(F.reacoes[grupo], m.id))}</div>`;
+    if (m.promessa) corpo += `<small>Promessa: ${{pendente: PEDE_REFORCO.includes(m.tipo) ? '⏳ contrate alguém em até 10 dias' : '⏳ aguardando o próximo jogo dele', cumprida: '✅ cumprida', quebrada: '💢 quebrada', cancelada: 'cancelada'}[m.promessa]}</small>`;
+  } else {
+    const n = giro[m.id] || 0;
+    corpo = `<div class="resp">${[['promessa', '🤞'], ['apoio', '👍'], ['duro', '😠']].map(([tipo, e], i) => {
+      const todas = (F.respostas[m.tipo] || F.respostas.feliz)[tipo];
+      const novas = todas.filter(t => !msgs.some(o => o.resposta === t)); // não repete o que você já mandou
+      const txt = sorteia(novas.length ? novas : todas, m.id * 7 + i * 3 + n);
+      return `<button data-resp="${m.id}" data-tipo="${tipo}" data-txt="${esc(txt)}">${e} ${esc(txt)}</button>`;
+    }).join('')}<small>🤞 aqui é promessa de ${PEDE_REFORCO.includes(m.tipo) ? 'contratar alguém em 10 dias' : 'escalar no próximo jogo dele'}.</small><button data-mais="${m.id}">🔄 Outras respostas</button></div>`;
+  }
+  return `<div class="r"><div class="f">${camisa(m.jogador, j?.humor)}<div class="t"><b>${esc(m.jogador)}</b> ${m.emoji}<br><small>${new Date(m.criada).toLocaleString('pt-BR')}</small></div></div><p>${esc(m.texto)}</p>${corpo}</div>`;
+}
+async function telaCaixa() {
+  if (!gm) return gm === false ? semTime() : telaLogin();
+  const {data, error} = await db.from('mensagens').select('*').eq('team_id', gm.team_id).order('criada', {ascending: false}).limit(50);
+  if (error) return `<div class="r">Erro: ${esc(error.message)}</div>`;
+  msgs = data;
+  return `<h2>${esc(time(gm.team_id)?.nome)}</h2><small>Toda promessa 🤞 é cobrada depois.</small>
+    ${msgs.map(cartao).join('') || '<div class="r">Vestiário em paz por enquanto.</div>'}`;
+}
+
+/* ---------- Mercado ---------- */
+async function telaMercado() {
+  if (!gm) return gm === false ? semTime() : telaLogin();
+  const [d, p] = await Promise.all([db.from('disponiveis').select('*'), db.from('propostas').select('*').order('criada', {ascending: false}).limit(30)]);
+  if (d.error || p.error) return `<div class="r">Erro: ${esc((d.error || p.error).message)}</div>`;
+  const meu = time(gm.team_id), nome = id => esc(time(id)?.nome);
+  if (troca.meu !== gm.team_id) Object.assign(troca, {meu: gm.team_id, envio: []});
+  if (troca.outro === gm.team_id) Object.assign(troca, {outro: null, recebo: []});
+  const marcado = id => d.data.some(x => x.team_id === gm.team_id && x.player_id === id);
+  propostas = p.data;
+  return `<h2>Na vitrine</h2>${d.data.filter(x => time(x.team_id)?.elenco.some(j => j.id === x.player_id)).map(x => `<div class="l"><span>${esc(x.jogador)}</span><small>${nome(x.team_id)}</small></div>`).join('') || 'Ninguém à disposição.'}
+  <h2>Meus jogadores</h2><small>Toque para pôr ou tirar da vitrine.</small><div>${meu.elenco.map(j => `<button data-vitrine="${j.id}" data-nome="${esc(j.nome)}" class="${marcado(j.id) ? 'on' : ''}">${esc(j.nome)}</button> `).join('')}</div>
+  <h2>Nova proposta</h2><select id="toutro"><option value="">Com qual time?</option>${D.times.filter(t => t.id !== gm.team_id).map(t => `<option value="${t.id}" ${t.id === troca.outro ? 'selected' : ''}>${esc(t.nome)} · ${esc(t.gm)}</option>`).join('')}</select>
+  ${troca.outro ? `<h3>Quero receber</h3><div class="chips">${chips(troca.outro, troca.recebo, 'recebo')}</div>
+  <h3>Vou enviar</h3><div class="chips">${chips(gm.team_id, troca.envio, 'envio')}</div>
+  <textarea id="nota" placeholder="Bilhete para o outro GM (opcional)" maxlength="500"></textarea>
+  <button data-propor>📨 Enviar proposta</button>` : ''}
+  <small>Aceitou aqui? A troca oficial ainda precisa ser feita na ESPN.</small>
+  <h2>Propostas</h2>${p.data.map(x => {
+    const acoes = x.status !== 'aberta' ? '' : x.para === gm.team_id ? `<button data-dec="${x.id}" data-st="aceita">Aceitar</button> <button data-dec="${x.id}" data-st="recusada">Recusar</button>` : `<button data-dec="${x.id}" data-st="cancelada">Cancelar</button>`;
+    return `<div class="r"><b>${nome(x.de)} → ${nome(x.para)}</b> <small>${esc(x.status)}</small><br>Oferece: ${esc(x.oferece)}<br>Pede: ${esc(x.pede)}<br><i>${esc(x.bilhete)}</i><br><button data-ver="${x.id}">🧮 Ver stats</button> ${acoes}</div>`;
+  }).join('') || 'Nenhuma proposta.'}`;
+}
+
+/* ---------- Classificação ---------- */
+function telaTabela() {
+  const c = D.classificacao, nome = id => esc(time(id)?.nome), regular = c.semana <= c.semanas;
+  const confs = [...new Set(c.tabela.map(t => t.conf))].sort();
+  const tabelas = confs.map(conf => `<h2>${esc(conf)}</h2><div class="rola"><table><tr><th>Time</th><th>V-D</th><th>Projeção</th><th>Playoffs</th><th>Pts pró</th><th>Contra</th></tr>${c.tabela.filter(t => t.conf === conf).map((t, i) =>
+    `<tr><td>${i + 1}. ${nome(t.id)}</td><td>${t.v}-${t.d}${t.e ? '-' + t.e : ''}</td><td>${t.projv}-${t.projd}</td><td>${t.chance}%</td><td>${t.pf}</td><td>${t.pc}</td></tr>`).join('')}</table></div>`).join('');
+  let chave;
+  if (c.playoffs.length) {
+    chave = [...new Set(c.playoffs.map(j => j.semana))].map(s => `<h3>Semana ${s} dos playoffs</h3>${c.playoffs.filter(j => j.semana === s).map(j =>
+      `<div class="r"><div class="l"><span>${nome(j.a)}</span><b>${j.pa}</b></div><div class="l"><span>${nome(j.b)}</span><b>${j.pb}</b></div></div>`).join('')}`).join('');
+  } else {
+    const seeds = c.tabela.filter(t => t.seed).sort((a, b) => a.seed - b.seed).slice(0, c.vagas);
+    const chaveCheia = 2 ** Math.ceil(Math.log2(Math.max(seeds.length, 2))), folgas = chaveCheia - seeds.length;
+    const jogam = seeds.slice(folgas), pares = [];
+    for (let i = 0; i < jogam.length / 2; i++) pares.push([jogam[i], jogam[jogam.length - 1 - i]]);
+    const linha = t => `<div class="l"><span>${t.seed}º ${nome(t.id)}</span></div>`;
+    chave = `<small>Se a temporada regular acabasse hoje (classificam ${c.vagas}).</small>` +
+      seeds.slice(0, folgas).map(t => `<div class="r">${linha(t)}<small>Folga na primeira rodada</small></div>`).join('') +
+      pares.map(([a, b]) => `<div class="r">${linha(a)}${linha(b)}</div>`).join('');
+  }
+  return `<small>${regular ? `Semana ${c.semana} de ${c.semanas}` : 'Temporada regular encerrada'}. Projeção e chance de playoffs são estimativas do site, simulando os jogos que faltam.</small>${tabelas}<h2>Playoffs</h2>${chave}`;
+}
+
+/* ---------- Simulador de troca ---------- */
+const PEDE_REFORCO = ['sozinho', 'fase', 'quebrada_r'];
+const escolhidos = (timeId, ids) => ids.map(id => time(timeId)?.elenco.find(j => j.id === id)).filter(Boolean);
+function soma(lista) {
+  const r = {tot: {}};
+  for (const k of Object.keys(ROT)) {
+    const v = lista.map(j => j.st[periodo]?.[k]).filter(x => x != null);
+    if (v.length) r[k] = k.includes('%') ? v.reduce((a, b) => a + b, 0) / v.length : v.reduce((a, b) => a + b, 0);
+    const t = lista.map(j => j.st[periodo]?.tot?.[k]).filter(x => x != null);
+    if (t.length && temTotal(k)) r.tot[k] = t.reduce((a, b) => a + b, 0);
+  }
+  return r;
+}
+const linkTroca = () => `${location.origin}${location.pathname}#troca=${troca.meu}.${troca.envio.join('-')}.${troca.outro}.${troca.recebo.join('-')}`;
+function veredito() {
+  const dif = (soma(escolhidos(troca.outro, troca.recebo)).FP || 0) - (soma(escolhidos(troca.meu, troca.envio)).FP || 0);
+  return Math.abs(dif) < 3 ? '⚖️ Troca equilibrada' : `${dif > 0 ? '📈' : '📉'} ${time(troca.meu).nome} ${dif > 0 ? 'ganha' : 'perde'} ${Math.abs(dif).toFixed(1)} FP na soma das médias`;
+}
+const chips = (timeId, ids, lado) => time(timeId).elenco.map(j => `<button data-troca="${lado}" data-id="${j.id}" class="${ids.includes(j.id) ? 'on' : ''}">${esc(j.nome)} <small>${j.st[periodo]?.FP ?? '–'}</small></button>`).join(' ');
+function telaTroca() {
+  troca.meu ??= gm?.team_id ?? D.times[timeSel].id;
+  const opcoes = (atual, fora) => D.times.filter(t => t.id !== fora).map(t => `<option value="${t.id}" ${t.id === atual ? 'selected' : ''}>${esc(t.nome)} · ${esc(t.gm)}</option>`).join('');
+  let h = `<select id="per" aria-label="Período">${Object.entries(PER).map(([k, n]) => `<option value="${k}" ${k === periodo ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <h2>1. Trocar com quem?</h2><select id="toutro"><option value="">Escolha o time…</option>${opcoes(troca.outro, troca.meu)}</select>
+    ${troca.outro ? `<div class="chips">${chips(troca.outro, troca.recebo, 'recebo')}</div>` : ''}
+    <h2>2. O que você oferece?</h2><select id="tmeu" aria-label="Seu time">${opcoes(troca.meu)}</select><div class="chips">${chips(troca.meu, troca.envio, 'envio')}</div>`;
+  if (!troca.outro || !troca.recebo.length || !troca.envio.length) return h + '<div class="r">Escolha pelo menos um jogador de cada lado.</div>';
+  const vem = escolhidos(troca.outro, troca.recebo), vai = escolhidos(troca.meu, troca.envio);
+  const cab = j => j ? `<div>${esc(j.nome)}${j.lesao ? ' 🚑' : ''}<br><small>${esc(j.pos)} · ${esc(j.nba)}</small></div>` : '<div>—</div>';
+  const topo = `<div><b>Você recebe</b></div><div></div><div><b>Você envia</b></div>`;
+  h += `<h2 id="resultado">3. A troca</h2><div class="r"><b>${esc(veredito())}</b></div>
+    <div class="r cmp">${topo}<div>${vem.map(j => esc(j.nome)).join('<br>')}</div><small>Soma</small><div>${vai.map(j => esc(j.nome)).join('<br>')}</div>${linhas(soma(vem), soma(vai))}</div>
+    <small>Na soma, as porcentagens são a média dos jogadores.</small><h2>Jogador a jogador</h2>`;
+  for (let i = 0; i < Math.max(vem.length, vai.length); i++)
+    h += `<div class="r cmp">${cab(vem[i])}<div></div>${cab(vai[i])}${linhas(vem[i]?.st[periodo] || {}, vai[i]?.st[periodo] || {})}</div>`;
+  h += `<button data-share="imagem">📤 Compartilhar imagem</button> <button data-share="link">🔗 Compartilhar link</button>`;
+  if (gm && gm.team_id === troca.meu) h += `<textarea id="nota" placeholder="Bilhete para o outro GM (opcional)" maxlength="500"></textarea><button data-propor>📨 Enviar como proposta</button>`;
+  return h;
+}
+function desenhar() {
+  const vem = escolhidos(troca.outro, troca.recebo), vai = escolhidos(troca.meu, troca.envio);
+  const a = soma(vem), b = soma(vai), stats = ['FP', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TO', '3PM'];
+  const n = Math.max(vem.length, vai.length), c = document.createElement('canvas');
+  c.width = 1080; c.height = 520 + n * 80 + stats.length * 70;
+  const x = c.getContext('2d');
+  const txt = (t, px, py, tam = 34, cor = '#eeeeff', peso = 400, max = 480) => { x.font = `${peso} ${tam}px system-ui,sans-serif`; x.fillStyle = cor; x.textAlign = 'center'; x.fillText(t, px, py, max); };
+  x.fillStyle = '#10141c'; x.fillRect(0, 0, c.width, c.height);
+  txt('🏀 Antas NBA · Simulador de troca', 540, 80, 46, '#ff9f43', 700, 1020);
+  txt(PER[periodo], 540, 130, 30, '#9aa4b8');
+  txt(`${time(troca.meu).nome} recebe`, 270, 210, 36, '#ff9f43', 700);
+  txt(`${time(troca.outro).nome} recebe`, 810, 210, 36, '#ff9f43', 700);
+  vem.forEach((j, i) => txt(j.nome, 270, 280 + i * 80, 38));
+  vai.forEach((j, i) => txt(j.nome, 810, 280 + i * 80, 38));
+  let y = 300 + n * 80;
+  stats.forEach(k => {
+    txt(ROT[k], 540, y, 28, '#9aa4b8');
+    for (const [p, q, px] of [[a, b, 200], [b, a, 880]]) txt(`${fmt(k, p[k])}  (${fmt(k, p.tot[k])})`, px, y, 34, melhor(k, p[k], q[k]) ? '#5be584' : '#eeeeff', 700);
+    y += 70;
+  });
+  txt('média (total)', 540, y, 26, '#9aa4b8');
+  x.font = '700 36px system-ui'; x.fillStyle = '#eeeeff'; x.fillText(veredito(), 540, y + 80, 1020);
+  const bytes = atob(c.toDataURL('image/png').split(',')[1]);
+  return new File([Uint8Array.from(bytes, ch => ch.charCodeAt(0))], 'troca-antas.png', {type: 'image/png'});
+}
+async function compartilhar(tipo) {
+  const texto = `Simulei uma troca: eu recebo ${escolhidos(troca.outro, troca.recebo).map(j => j.nome).join(', ')} e envio ${escolhidos(troca.meu, troca.envio).map(j => j.nome).join(', ')}.`;
+  try {
+    if (tipo === 'imagem') {
+      const arquivo = desenhar();
+      if (navigator.canShare?.({files: [arquivo]})) return await navigator.share({files: [arquivo]});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(arquivo); a.download = arquivo.name; a.click();
+    } else if (navigator.share) await navigator.share({text: texto, url: linkTroca()});
+    else { await navigator.clipboard.writeText(`${texto} ${linkTroca()}`); alert('Link copiado.'); }
+  } catch (e) { if (e.name !== 'AbortError') alert('Não consegui compartilhar.'); }
+}
+function abrirLink() {
+  const m = location.hash.match(/^#troca=(\d+)\.([\d-]+)\.(\d+)\.([\d-]+)$/);
+  if (!m || !time(+m[1]) || !time(+m[3])) return;
+  Object.assign(troca, {meu: +m[1], envio: m[2].split('-').map(Number), outro: +m[3], recebo: m[4].split('-').map(Number)});
+  aba = 'troca';
+}
+
+/* ---------- Navegação e ações ---------- */
+const ABAS = {time: ['Vestiário', telaTime], tabela: ['📊 Tabela', telaTabela], troca: ['🧮 Simulador', telaTroca], caixa: ['📬 Caixa', telaCaixa], premios: ['🏆 Prêmios', telaPremios], pesquisa: ['🔎 Pesquisa', telaPesquisa], mercado: ['🔁 Mercado', telaMercado]};
+let pedido = 0;
+async function mostrar() {
+  const este = ++pedido;
+  if (db && !gm) { // sem login não entra
+    $('abas').innerHTML = '';
+    $('tela').innerHTML = gm === false ? semTime() : telaLogin();
+    return;
+  }
+  $('abas').innerHTML = Object.entries(ABAS).map(([k, [n]]) => `<button data-aba="${k}" class="${k === aba ? 'on' : ''}">${n}</button>`).join('') + (gm ? '<button data-sair>Sair</button>' : '');
+  const html = await ABAS[aba][1]();
+  if (este === pedido) $('tela').innerHTML = html;
+}
+async function acao(promessa) {
+  const {error} = await promessa;
+  if (error) alert(error.message);
+  mostrar();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.aba) { aba = d.aba; mostrar(); }
+  else if (d.cmp) {
+    const id = +d.cmp;
+    comparar = comparar.includes(id) ? comparar.filter(x => x !== id) : [...comparar.slice(-1), id];
+    $('quadro').innerHTML = quadro(); $('lista').innerHTML = lista();
+    if (comparar.length === 2) $('quadro').scrollIntoView({behavior: 'smooth'});
+  }
+  else if ('limpar' in d) { comparar = []; $('quadro').innerHTML = ''; $('lista').innerHTML = lista(); }
+  else if (d.troca) {
+    const l = troca[d.troca], id = +d.id;
+    troca[d.troca] = l.includes(id) ? l.filter(x => x !== id) : [...l, id];
+    const y = scrollY; mostrar().then(() => scrollTo(0, y));
+  }
+  else if (d.share) compartilhar(d.share);
+  else if (d.ver) {
+    const x = propostas.find(p => p.id == d.ver), enviei = x.de === gm.team_id, outro = enviei ? x.para : x.de;
+    const ids = (t, texto) => texto.split(',').map(n => time(t)?.elenco.find(j => j.nome === n.trim())?.id).filter(Boolean);
+    Object.assign(troca, {meu: gm.team_id, outro, envio: ids(gm.team_id, enviei ? x.oferece : x.pede), recebo: ids(outro, enviei ? x.pede : x.oferece)});
+    aba = 'troca'; mostrar(); scrollTo(0, 0);
+  }
+  else if ('propor' in d) {
+    if (!troca.envio.length || !troca.recebo.length) return alert('Escolha pelo menos um jogador de cada lado.');
+    b.disabled = true;
+    const nomes = (t, ids) => escolhidos(t, ids).map(j => j.nome).join(', ').slice(0, 300);
+    db.from('propostas').insert({de: gm.team_id, para: troca.outro, oferece: nomes(troca.meu, troca.envio), pede: nomes(troca.outro, troca.recebo), bilhete: $('nota').value})
+      .then(({error}) => { alert(error ? error.message : 'Proposta enviada! O outro GM recebe o e-mail em alguns minutos.');
+        b.disabled = false;
+        if (!error) { Object.assign(troca, {envio: [], recebo: []}); aba = 'mercado'; mostrar(); }
+      });
+  }
+  else if (d.mais) { giro[d.mais] = (giro[d.mais] || 0) + 1; b.closest('.r').outerHTML = cartao(msgs.find(m => m.id == d.mais)); }
+  else if (d.resp) {
+    b.disabled = true;
+    const m = msgs.find(m => m.id == d.resp);
+    acao(db.rpc('responder', {p_id: +d.resp, p_tipo: d.tipo, p_texto: d.txt}).then(async r => {
+      // "vai pra vitrine" também coloca o jogador no mercado
+      if (!r.error && /vitrine/i.test(d.txt)) await db.from('disponiveis').insert({team_id: gm.team_id, player_id: m.player_id, jogador: m.jogador});
+      return r;
+    }));
+  }
+  else if (d.dec) acao(db.rpc('decidir', {p_id: +d.dec, p_status: d.st}));
+  else if (d.vitrine) acao(b.classList.contains('on')
+    ? db.from('disponiveis').delete().match({team_id: gm.team_id, player_id: +d.vitrine})
+    : db.from('disponiveis').insert({team_id: gm.team_id, player_id: +d.vitrine, jogador: d.nome}));
+  else if ('sair' in d) db.auth.signOut().then(() => {
+    gm = null; msgs = []; aba = 'time';
+    Object.assign(troca, {meu: null, outro: null, envio: [], recebo: []});
+    mostrar();
+  });
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (e.target.id === 'login') {
+    try { localStorage.setItem('lembrar', $('lembrar').checked ? 'sim' : 'nao'); } catch {}
+    const {error} = await db.auth.signInWithPassword({email: $('email').value, password: $('senha').value});
+    if (error) $('erro').textContent = 'E-mail ou senha incorretos.';
+    else { await quemSou(); inicio(); mostrar(); }
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'sel') { timeSel = +e.target.value; mostrar(); }
+  if (e.target.id === 'ord') { ordem = e.target.value; $('lista').innerHTML = lista(); }
+  if (e.target.id === 'per') { periodo = e.target.value; if (aba === 'troca') mostrar(); else { $('quadro').innerHTML = quadro(); $('lista').innerHTML = lista(); } }
+  if (e.target.id === 'tmeu') { troca.meu = +e.target.value; troca.envio = []; if (troca.outro === troca.meu) { troca.outro = null; troca.recebo = []; } mostrar(); }
+  if (e.target.id === 'toutro') { troca.outro = +e.target.value || null; troca.recebo = []; mostrar(); }
+  if (e.target.id === 'busca') { busca = e.target.value; $('lista').innerHTML = lista(); }
+});
+async function quemSou() {
+  if (!db) return;
+  const {data: {session}} = await db.auth.getSession();
+  if (!session) return gm = null;
+  const {data} = await db.from('gms').select('team_id').maybeSingle();
+  gm = data || false;
+  const i = D.times.findIndex(t => t.id === gm?.team_id);
+  if (i >= 0) timeSel = i;
+}
+function inicio() { // quem entrou cai na própria caixa; link de troca abre o simulador
+  if (gm) aba = 'caixa';
+  abrirLink();
+}
+const ler = url => fetch(url, {cache: 'no-store'}).then(r => r.json());
+Promise.all([ler('dados.json'), ler('frases.json')]).then(async ([d, f]) => {
+  D = d; F = f;
+  $('info').textContent = D.liga + ' · atualizado em ' + new Date(D.atualizado).toLocaleString('pt-BR');
+  await quemSou(); inicio(); mostrar();
+}).catch(() => $('info').textContent = 'Não consegui carregar os dados.');

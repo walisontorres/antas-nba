@@ -1,0 +1,1018 @@
+{
+ "msgs": {
+  "banco": {
+   "emoji": "🪑",
+   "formal": [
+    "Fiz {banco} pontos no banco em {jb} jogos, e nada disso contou. Gostaria de uma oportunidade.",
+    "Solicito uma conversa sobre meus minutos: foram {jb} atuações desperdiçadas.",
+    "Acredito que posso contribuir mais do que o banco permite.",
+    "Meus {banco} pontos não entraram na conta do time. Podemos rever a escalação?",
+    "Peço respeitosamente a titularidade no próximo jogo.",
+    "Não vim para este clube para assistir. Gostaria de jogar.",
+    "Tenho treinado forte e os números mostram. Falta só a vaga.",
+    "Entendo a concorrência, mas {jb} jogos fora é difícil de aceitar.",
+    "Meu empresário perguntou sobre minha situação. Preferi falar com o senhor antes.",
+    "Gostaria de entender o critério da escalação.",
+    "Se não houver espaço para mim, talvez seja melhor discutirmos uma troca.",
+    "Estou à disposição e em plena forma. Conte comigo entre os titulares.",
+    "Gostaria de agendar uma reunião. O assunto é minha ausência na escalação.",
+    "Respeito suas decisões, porém {banco} pontos desperdiçados merecem reflexão.",
+    "Sinto que meu trabalho não está sendo aproveitado.",
+    "Venho solicitar, formalmente, uma vaga entre os titulares.",
+    "Se o problema for algo que eu possa melhorar, peço que me diga.",
+    "Os {jb} jogos no banco afetaram minha confiança."
+   ],
+   "informal": [
+    "{banco} pts jogados no lixo, chefe. No lixo!",
+    "Tô esquentando tanto esse banco que já tem meu formato.",
+    "Sério que eu vou ficar de fora de novo?",
+    "{jb} jogos no banco. Tá de sacanagem comigo, né?",
+    "Me bota pra jogar ou me manda embora, na moral.",
+    "O banco é confortável, mas eu não sou almofada.",
+    "Fiz ponto pra caramba e ninguém viu. Ou melhor, não contou.",
+    "Chefe, esqueceu que eu existo?",
+    "Vou começar a cobrar aluguel desse banco.",
+    "Tô decepcionado, mano. Quero mais minutos.",
+    "Até o mascote joga mais que eu.",
+    "Abre o app e olha meu nome aí, vai. Tô no BE!",
+    "Tô contando os parafusos do banco. São muitos.",
+    "Me avisa se for pra trazer travesseiro.",
+    "Meu tênis tá novinho, nem usa mais.",
+    "{banco} pts e nenhum valeu. Dói no coração.",
+    "Se eu quisesse assistir, comprava ingresso.",
+    "Chefe, esse BE do meu lado não é de Beleza."
+   ],
+   "bravo": [
+    "Chega! Banco não é lugar de quem faz {banco} pontos.",
+    "Escalar assim é pedir pra perder.",
+    "Ou eu jogo ou eu saio. Simples.",
+    "Você tá enxergando o time de cabeça pra baixo."
+   ],
+   "calmo": [
+    "Só queria entender o que preciso fazer pra começar jogando.",
+    "Os {banco} pontos no banco teriam ajudado o time.",
+    "Quando puder, olha meus últimos jogos.",
+    "Posso render mais tendo sequência."
+   ],
+   "carinhoso": [
+    "Chefe, tô com saudade de sentir que ajudo.",
+    "Quero muito jogar por você.",
+    "Me dá uma chance, prometo não te decepcionar.",
+    "Fico torcendo do banco, mas queria estar lá dentro."
+   ]
+  },
+  "sozinho": {
+   "emoji": "😤",
+   "formal": [
+    "Estou fazendo {media} por jogo e o restante do elenco não acompanha.",
+    "Gostaria de solicitar reforços. Sozinho não chegaremos longe.",
+    "Meu desempenho merece um time competitivo ao redor.",
+    "Se o elenco não mudar, pedirei para ser negociado.",
+    "Tenho carregado uma responsabilidade grande demais.",
+    "Peço que o senhor avalie o mercado de trocas.",
+    "Quero disputar título, e hoje não vejo como.",
+    "Meus números são bons, os resultados do grupo nem tanto.",
+    "Confio no seu trabalho, mas precisamos de mais um nome forte.",
+    "Gostaria de saber qual é o projeto para este elenco.",
+    "Peço que compare meus números com os dos colegas. A diferença preocupa.",
+    "Um elenco equilibrado é o que peço para permanecer.",
+    "Estou disposto a liderar, mas preciso de apoio.",
+    "Há nomes interessantes entre os agentes livres. Sugiro uma análise."
+   ],
+   "informal": [
+    "Tô carregando esse time nas costas e a coluna já era.",
+    "{media} por jogo e o resto passeando. Assim não dá!",
+    "Contrata alguém que saiba jogar, pelo amor.",
+    "Me troca, chefe. Cansei de fazer tudo sozinho.",
+    "Eu pontuo, eles olham. Bonito isso.",
+    "Time de um homem só não ganha nada.",
+    "Arruma um parceiro pra mim ou arruma outro craque.",
+    "Tô me sentindo babá de elenco.",
+    "Vai no mercado hoje. HOJE.",
+    "Se eu tirar folga, esse time fecha as portas.",
+    "Alguém avisa o resto do time que o jogo já começou?",
+    "Faço a minha e a dos outros. Quero hora extra.",
+    "Se continuar assim, vou jogar tênis, que é individual.",
+    "Traz reforço ou traz um psicólogo."
+   ],
+   "bravo": [
+    "Cansei! Eu faço cesta e o resto faz figuração.",
+    "Esse elenco é uma vergonha perto do que eu entrego.",
+    "Traz gente boa ou me manda pra um time sério."
+   ],
+   "calmo": [
+    "A diferença entre a minha produção e a do grupo está grande.",
+    "Sozinho consigo ganhar um jogo, não um campeonato.",
+    "Um segundo pontuador mudaria a nossa temporada."
+   ],
+   "carinhoso": [
+    "Eu seguro o quanto puder, mas preciso de um parceiro.",
+    "Gosto daqui e quero vencer com você. Me ajuda.",
+    "Tô cansado, chefe. Divide esse peso comigo."
+   ]
+  },
+  "reforco": {
+   "emoji": "🤝",
+   "formal": [
+    "Parabéns pela negociação. {novo} elevou o nível do elenco.",
+    "Gostaria de registrar minha satisfação com a chegada de {novo}.",
+    "Excelente movimento. Agora temos um projeto competitivo.",
+    "Com {novo} ao meu lado, acredito em uma boa campanha.",
+    "O grupo recebeu muito bem o novo reforço. Obrigado.",
+    "Decisão acertada. Sinto o time mais forte.",
+    "Essa troca demonstra ambição, e isso me motiva.",
+    "{novo} chegou somando. Meus cumprimentos.",
+    "A chegada de {novo} renovou o ânimo do grupo.",
+    "Reconheço o esforço nas negociações. Ficou um belo elenco."
+   ],
+   "informal": [
+    "Que troca, chefe! {novo} chegou voando.",
+    "Agora sim! Com {novo} dá pra brigar.",
+    "Mandou bem demais nessa. Tô até feliz.",
+    "O {novo} é brabo. Acertou em cheio!",
+    "Finalmente alguém pra dividir a bola comigo.",
+    "Gênio! Pode pedir aumento pro dono da liga.",
+    "Vestiário tá em festa com o {novo}.",
+    "Essa troca foi roubo. No bom sentido.",
+    "{novo} e eu? Pode encomendar o anel.",
+    "Que contratação absurda. Te amo, chefe."
+   ],
+   "empolgado": [
+    "QUE CONTRATAÇÃO! {novo} é monstro!",
+    "Agora o bicho vai pegar com {novo}!"
+   ],
+   "calmo": [
+    "{novo} encaixa bem no que precisávamos.",
+    "Boa leitura de mercado ao trazer {novo}."
+   ],
+   "carinhoso": [
+    "Já acolhi {novo} como irmão. Obrigado.",
+    "Com {novo} aqui, o vestiário ganhou alegria."
+   ]
+  },
+  "voando": {
+   "emoji": "🔥",
+   "formal": [
+    "Tenho média de {ult15} nos últimos 15 dias. Pode confiar em mim.",
+    "Atravesso um ótimo momento e gostaria de seguir como titular.",
+    "Os treinos estão rendendo. Conte comigo.",
+    "Sinto que posso entregar ainda mais nas próximas rodadas.",
+    "Peço que me mantenha na escalação enquanto a fase dura.",
+    "Meu rendimento recente justifica a confiança.",
+    "Estou no melhor momento da temporada.",
+    "Agradeço o espaço. Os resultados estão aparecendo.",
+    "A confiança está alta. Sugiro aproveitar a sequência.",
+    "Gostaria que o senhor acompanhasse meus últimos jogos com atenção."
+   ],
+   "informal": [
+    "Tô pegando fogo, chefe! {ult15} de média!",
+    "Não me tira do time nem se o mundo acabar.",
+    "Hoje eu acordo e a cesta já me chama.",
+    "Pode anunciar: virei craque.",
+    "Tô impossível. Só passa a bola.",
+    "Fase absurda, aproveita!",
+    "Se isso não é MVP, não sei o que é.",
+    "Me bota de titular e vai dormir tranquilo.",
+    "Tô acertando até de olho fechado.",
+    "Chama os olheiros, chama a TV, chama a mãe."
+   ],
+   "empolgado": [
+    "NINGUÉM ME PARA!",
+    "{ult15} de média, pode tremer quem vem pela frente!"
+   ],
+   "calmo": [
+    "A fase é boa e quero mantê-la com os pés no chão.",
+    "Os últimos 15 dias mostram consistência."
+   ],
+   "carinhoso": [
+    "Essa fase é nossa, chefe. Obrigado pela confiança.",
+    "Tô feliz demais de render pra você."
+   ]
+  },
+  "mal": {
+   "emoji": "😓",
+   "formal": [
+    "Reconheço que meu rendimento caiu. Vou trabalhar para recuperar.",
+    "Peço um pouco de paciência nesta fase.",
+    "Não estou satisfeito com minhas atuações recentes.",
+    "Gostaria de manter sua confiança enquanto retomo o ritmo.",
+    "Sei que posso entregar mais do que venho mostrando.",
+    "Estou revendo os vídeos e ajustando o que for preciso.",
+    "Entendo caso decida me poupar, mas quero reagir em quadra.",
+    "Fase difícil, mas não desisti.",
+    "Assumo minha responsabilidade pelos últimos resultados.",
+    "Peço que não tome decisões definitivas com base nesta sequência."
+   ],
+   "informal": [
+    "Foi mal, chefe. Tô um tijolo.",
+    "Nem de lance livre tá caindo...",
+    "Não desiste de mim não, vai passar.",
+    "Tô mais perdido que novato em jogo 7.",
+    "Preciso de um abraço e de um arremesso certo.",
+    "A bola tá me odiando ultimamente.",
+    "Me dá mais um jogo que eu viro isso.",
+    "Sei que tô devendo. Vou pagar com juros.",
+    "Errei até bandeja, chefe. Bandeja!",
+    "Alguém trocou minha mão esquerda pela direita."
+   ],
+   "bravo": [
+    "Tô furioso comigo mesmo!",
+    "Não aguento mais errar desse jeito."
+   ],
+   "calmo": [
+    "Vou voltar ao básico nos próximos treinos.",
+    "Identifiquei o problema, agora é corrigir."
+   ],
+   "carinhoso": [
+    "Fica comigo nessa fase, chefe.",
+    "Um voto de confiança agora vale muito."
+   ]
+  },
+  "lesao": {
+   "emoji": "😷",
+   "formal": [
+    "Informo que sigo no departamento médico.",
+    "Estou em tratamento e espero retornar em breve.",
+    "Peço que guarde minha vaga durante a recuperação.",
+    "Lamento desfalcar o grupo neste momento.",
+    "A fisioterapia está em andamento. Manterei o senhor informado.",
+    "Prefiro voltar com segurança a voltar antes da hora.",
+    "Mesmo fora, sigo acompanhando o time.",
+    "Assim que o médico liberar, estarei pronto."
+   ],
+   "informal": [
+    "Tô no estaleiro, chefe. Segura as pontas aí.",
+    "Machuquei, mas volto mais forte.",
+    "O fisio não me deixa nem olhar pra bola.",
+    "Não me dropa não, hein!",
+    "Tô de molho, mas torcendo daqui.",
+    "Segura minha vaga que eu já volto.",
+    "DM é chato demais, quero jogar.",
+    "Se me trocar machucado eu nunca te perdoo."
+   ],
+   "bravo": [
+    "Que raiva de estar parado!",
+    "Eu queria estar quebrando tudo, não fazendo gelo."
+   ],
+   "calmo": [
+    "Recuperação em andamento, sem novidades preocupantes.",
+    "Seguindo o cronograma do departamento médico."
+   ],
+   "carinhoso": [
+    "Tô com saudade do vestiário. Manda um abraço pra galera.",
+    "Obrigado pela paciência comigo."
+   ]
+  },
+  "feliz": {
+   "emoji": "😎",
+   "formal": [
+    "Estou muito satisfeito com meu papel no time.",
+    "Agradeço a confiança. Sinto-me valorizado.",
+    "Já são {valeu} pontos meus contando para o clube. Seguimos.",
+    "O ambiente está excelente. Parabéns pela gestão.",
+    "Gostaria de permanecer aqui por muito tempo.",
+    "Ser titular faz toda a diferença. Obrigado.",
+    "O projeto me agrada e quero fazer parte dele.",
+    "Conte comigo para o que vier.",
+    "Registro meu agradecimento pela forma como o time é conduzido.",
+    "Caso queira renovar nosso vínculo, estou de acordo."
+   ],
+   "informal": [
+    "Tô em casa aqui, chefe. Só alegria.",
+    "Titular e pontuando, a vida é boa.",
+    "{valeu} pts na conta do time. De nada!",
+    "Melhor GM que eu já tive. Não espalha.",
+    "Nem pensa em me trocar, tá?",
+    "Esse vestiário é bom demais.",
+    "Tô feliz da vida. Bora pro título!",
+    "Gestão nota dez. Quase onze.",
+    "Se eu pudesse, assinava vitalício aqui.",
+    "Minha mãe até mandou um abraço pra você."
+   ],
+   "empolgado": [
+    "Melhor time do mundo, e ponto!",
+    "Tô rindo à toa por aqui!"
+   ],
+   "calmo": [
+    "Satisfeito com a função e com o projeto.",
+    "Está tudo em ordem por aqui."
+   ],
+   "carinhoso": [
+    "Aqui eu me sinto em família.",
+    "Obrigado por fazer esse ambiente tão bom."
+   ]
+  },
+  "cumprida": {
+   "emoji": "✅",
+   "formal": [
+    "O senhor cumpriu o combinado. Fico muito grato.",
+    "Palavra dada e honrada. Isso fortalece o grupo.",
+    "Obrigado pela titularidade prometida.",
+    "Agradeço a oportunidade. Minha confiança no senhor aumentou.",
+    "É bom trabalhar com quem cumpre o que diz.",
+    "Fui escalado como conversamos. Muito obrigado."
+   ],
+   "informal": [
+    "Cumpriu! Agora confio de olho fechado.",
+    "Aí sim, chefe! Promessa é dívida e você pagou.",
+    "Titular como prometido. Tamo junto!",
+    "Você é diferente. Obrigado pela moral.",
+    "Fiquei até emocionado. Jogou limpo comigo.",
+    "Nunca duvidei. (Duvidei um pouco.)"
+   ],
+   "carinhoso": [
+    "Obrigado de coração. Eu precisava dessa chance.",
+    "Você acreditou em mim e isso não tem preço.",
+    "É por isso que eu quero ficar aqui muito tempo.",
+    "Me senti parte do time de novo. Valeu, chefe.",
+    "Minha família inteira viu eu entrar de titular. Obrigado.",
+    "Com um GM assim dá gosto de jogar.",
+    "Promessa cumprida e coração tranquilo.",
+    "Vou retribuir cada minuto em quadra.",
+    "Poucos fazem o que dizem. Você faz.",
+    "Fiquei muito feliz, de verdade."
+   ],
+   "calmo": [
+    "Titular, como combinado. Agradeço.",
+    "Ficou registrado: sua palavra vale.",
+    "Obrigado. Agora a parte de entregar é minha.",
+    "Recebi a oportunidade prometida. Seguimos.",
+    "Transparência assim facilita o trabalho.",
+    "Cumpriu o combinado. Estamos bem.",
+    "Era só o que eu pedia. Obrigado.",
+    "Boa gestão é isso: falar e fazer.",
+    "Vaga recebida, foco total agora.",
+    "Confiança renovada por aqui."
+   ],
+   "empolgado": [
+    "BORA! Titular como prometido!",
+    "É disso que eu tô falando, chefe!",
+    "Me colocou pra jogar e eu tô voando de alegria.",
+    "Melhor GM da liga, pode espalhar!",
+    "Promessa paga! Agora segura que lá vem show.",
+    "Saí do banco direto pro estrelato!",
+    "Aí sim! Agora ninguém me tira.",
+    "Que moral, que fase, que chefe!",
+    "Cumpriu! Vou até fazer uma dancinha na quadra.",
+    "Tô on fire e a culpa é sua."
+   ]
+  },
+  "quebrada": {
+   "emoji": "💢",
+   "formal": [
+    "O senhor me prometeu a titularidade e eu fiquei no banco.",
+    "Lamento dizer que minha confiança foi abalada.",
+    "Havíamos combinado algo diferente. Gostaria de uma explicação.",
+    "Diante do não cumprimento, peço que avalie minha saída.",
+    "Palavra é parte da gestão. Esperava mais.",
+    "Fui deixado de fora apesar do compromisso assumido."
+   ],
+   "informal": [
+    "Você PROMETEU, chefe!",
+    "Mentiu na minha cara. Banco de novo!",
+    "Quero ser trocado. Não dá pra confiar.",
+    "Prometeu titular e me deu almofada.",
+    "Vou postar isso, hein. Todo mundo vai saber.",
+    "Que decepção, mano. Que decepção."
+   ],
+   "bravo": [
+    "Palavra de GM não vale nada, pelo visto.",
+    "Você olhou na minha cara e mentiu.",
+    "Acabou. Não acredito em mais uma palavra sua.",
+    "Me prometeu a quadra e me entregou o banco. Ridículo!",
+    "Quero sair. Hoje, se possível.",
+    "Meu empresário já tá ligando pros outros times.",
+    "Isso é falta de respeito, e das grandes.",
+    "Guarda as suas promessas, eu quero é troca.",
+    "Faz papel de bobo comigo de novo pra você ver.",
+    "Da próxima vez nem responde, fica mais honesto.",
+    "Eu acreditei. Esse foi o meu erro.",
+    "O vestiário inteiro já sabe que você não cumpre.",
+    "Nem o estagiário do clube faria uma dessa.",
+    "Banco de novo? Depois de prometer? Tá de brincadeira.",
+    "Pode me colocar na vitrine. Eu mesmo escrevo o anúncio."
+   ],
+   "calmo": [
+    "A gente tinha combinado outra coisa. O que aconteceu?",
+    "Fiquei no banco. Só queria entender o motivo.",
+    "Sem briga, mas promessa é promessa.",
+    "Eu me preparei para começar jogando e não aconteceu.",
+    "Vou ser direto: minha confiança diminuiu.",
+    "Se mudou o plano, podia ter me avisado antes.",
+    "Não vou fazer escândalo, mas anotei.",
+    "Esperava começar o jogo, como o senhor disse.",
+    "Prefiro um não sincero a um sim que não se cumpre.",
+    "Vamos precisar reconstruir essa confiança.",
+    "Entendo que escalação muda, só não gosto de saber no susto.",
+    "Fica difícil planejar a temporada assim.",
+    "Treinei a semana inteira contando com aquela vaga.",
+    "Não foi o combinado, chefe."
+   ],
+   "carinhoso": [
+    "Chefe, eu gosto muito daqui, por isso doeu tanto.",
+    "Sei que você deve ter tido seus motivos, mas fiquei triste.",
+    "Ainda confio em você, só não deixa acontecer de novo.",
+    "Poxa, eu já tinha até avisado a família que ia começar jogando.",
+    "Não tô bravo, tô chateado. É diferente.",
+    "Você sempre foi justo comigo. O que houve dessa vez?",
+    "Quero continuar com você, mas preciso sentir que conta comigo.",
+    "Vou dar mais um voto de confiança. Aproveita.",
+    "Fiquei esperando meu nome na escalação...",
+    "Me ajuda a te ajudar, chefe. Me coloca pra jogar.",
+    "Eu visto essa camisa com orgulho, só queria entrar em quadra.",
+    "Tudo bem errar. Vamos conversar sobre a próxima?"
+   ]
+  },
+  "cobrado": {
+   "emoji": "🎯",
+   "formal": [
+    "Fui a escolha {pick} do draft e sei que não estou correspondendo. Vou melhorar.",
+    "O senhor apostou alto em mim. Reconheço que ainda não paguei a aposta.",
+    "Estou ciente das cobranças. Peço mais algumas rodadas.",
+    "Uma escolha {pick} deveria render mais do que venho rendendo.",
+    "Não fujo da responsabilidade. Meus números estão abaixo do esperado.",
+    "Gostaria de saber se ainda conta comigo como peça importante."
+   ],
+   "informal": [
+    "Escolha {pick} do draft e jogando assim... que vergonha.",
+    "Sei que você esperava mais. Eu também, chefe.",
+    "Me pegou cedo no draft e tô devendo, né?",
+    "A torcida já tá me chamando de furada do draft.",
+    "Não me troca ainda, deixa eu justificar a escolha.",
+    "Draftado lá em cima e rendendo lá embaixo. Tá feio."
+   ],
+   "bravo": [
+    "Tô com raiva de mim. Escolha {pick} não pode jogar assim.",
+    "Chega de desculpa, vou calar a boca da galera."
+   ],
+   "calmo": [
+    "Estou abaixo do que a escolha {pick} exige, e sei disso.",
+    "Os números não mentem. Vou ajustar meu jogo."
+   ],
+   "carinhoso": [
+    "Obrigado por não desistir de mim. Vou retribuir.",
+    "Você confiou na escolha {pick}. Não quero te decepcionar."
+   ]
+  },
+  "fase": {
+   "emoji": "📉",
+   "formal": [
+    "Estamos em {posicao}º na liga. O elenco precisa de mudanças.",
+    "O ambiente no vestiário está pesado. Qual é o plano para sairmos daqui?",
+    "Com esta campanha, preciso pensar no meu futuro.",
+    "Os resultados preocupam a todos. Gostaria de ver reforços.",
+    "Confesso que esperava disputar os playoffs.",
+    "Peço uma atitude. Não podemos continuar nesta posição."
+   ],
+   "informal": [
+    "{posicao}º lugar, chefe. Que fase!",
+    "O vestiário tá um velório.",
+    "Assim não dá, esse time precisa de gente nova.",
+    "Tô com vergonha de usar a camisa na rua.",
+    "Qual é o plano? Porque perder não pode ser.",
+    "Se for pra tankar, me avisa que eu peço pra sair."
+   ],
+   "bravo": [
+    "Essa campanha é inaceitável!",
+    "Perder virou rotina e ninguém faz nada.",
+    "Se é pra ficar em {posicao}º, me tira daqui."
+   ],
+   "calmo": [
+    "Precisamos conversar sobre o rumo do time.",
+    "A posição atual não condiz com o nosso potencial.",
+    "Uma ou duas mudanças podem virar a temporada."
+   ],
+   "carinhoso": [
+    "Tá difícil, mas não vou abandonar o barco ainda.",
+    "Vamos sair dessa juntos, chefe.",
+    "Sei que você também sofre. O que posso fazer?"
+   ]
+  },
+  "semana": {
+   "emoji": "⭐",
+   "formal": [
+    "Encerrei a semana com {semana} de média. Espero ter ajudado.",
+    "Foi uma excelente semana para mim. Gostaria de manter o espaço.",
+    "Creio que mostrei meu valor nas últimas partidas.",
+    "{semana} de média no confronto. Os treinos estão dando resultado.",
+    "Fico contente com a semana que fiz. Conte comigo.",
+    "Se o grupo acompanhar este ritmo, iremos longe."
+   ],
+   "informal": [
+    "Viu a minha semana? {semana} de média!",
+    "Semana de gala, chefe. Pode aplaudir.",
+    "Joguei demais essa semana, fala a verdade.",
+    "{semana} por jogo. Alguém me segura!",
+    "Fiz a minha parte, agora cobra o resto.",
+    "Essa semana eu fui o dono da quadra."
+   ],
+   "empolgado": [
+    "QUE SEMANA! Anota aí: {semana} de média!",
+    "Destruí tudo essa semana!"
+   ],
+   "calmo": [
+    "Semana sólida, {semana} de média. Vamos repetir.",
+    "Bom confronto da minha parte. Seguimos."
+   ],
+   "carinhoso": [
+    "Joguei pensando em retribuir sua confiança.",
+    "Essa semana foi pra você, chefe."
+   ]
+  },
+  "cumprida_r": {
+   "emoji": "✅",
+   "formal": [
+    "O reforço prometido chegou. Agradeço por ouvir o elenco.",
+    "O senhor foi ao mercado como disse. Muito obrigado.",
+    "Promessa cumprida. Agora temos mais condições de competir."
+   ],
+   "informal": [
+    "Trouxe gente nova mesmo! Respeito.",
+    "Falou e fez. Agora vai!",
+    "Reforço na área. Você é brabo, chefe."
+   ],
+   "carinhoso": [
+    "Você me ouviu. Isso significa muito.",
+    "Agora não me sinto mais sozinho. Obrigado.",
+    "Trouxe ajuda de verdade. Te devo uma.",
+    "Obrigado por cuidar do elenco e de mim.",
+    "Meu coração ficou mais leve com a novidade.",
+    "É bom saber que o GM joga junto com a gente."
+   ],
+   "calmo": [
+    "Reforço confirmado. Era o que faltava.",
+    "O senhor cumpriu o prazo. Respeito isso.",
+    "Com essa chegada, o projeto volta a fazer sentido.",
+    "Negociação feita, confiança restabelecida.",
+    "Vamos integrar o novo companheiro rapidamente.",
+    "Boa movimentação. Seguimos trabalhando."
+   ],
+   "empolgado": [
+    "CHEGOU REFORÇO! Agora vai!",
+    "O mercado tremeu, chefe!",
+    "Que venha o playoff, porque agora tem time!",
+    "Gente nova, energia nova, bora ganhar!",
+    "Você é mestre das trocas!",
+    "Pode encomendar o troféu."
+   ]
+  },
+  "quebrada_r": {
+   "emoji": "💢",
+   "formal": [
+    "O senhor prometeu reforços e nada aconteceu.",
+    "Passaram-se dez dias e o elenco segue o mesmo. Estou decepcionado.",
+    "Confiei na promessa de mudanças. Gostaria de uma explicação."
+   ],
+   "informal": [
+    "Cadê o reforço, chefe? Dez dias!",
+    "Prometeu contratação e não trouxe nem um gandula.",
+    "Foi só papo. Tô fora dessa."
+   ],
+   "bravo": [
+    "Dez dias de conversa fiada. Cadê o jogador?",
+    "Você não contrata nem café pro vestiário.",
+    "Mentira atrás de mentira. Quero ser trocado.",
+    "Se não vai reforçar o time, me libera.",
+    "Prometeu um craque e não trouxe nem um reserva.",
+    "Tô cansado de carregar time e promessa vazia.",
+    "O mercado aberto e você dormindo!",
+    "Não me fala mais em reforço, por favor.",
+    "Vou pedir troca em público, já que no privado não resolve.",
+    "Essa diretoria é uma piada."
+   ],
+   "calmo": [
+    "O prazo passou e não vi ninguém chegar.",
+    "Gostaria de saber o que travou a negociação.",
+    "Eu contava com um reforço. Ficou só na intenção.",
+    "Sem contratação, minha visão do projeto muda.",
+    "O senhor deu um prazo, e ele venceu.",
+    "Esperei os dez dias. E agora?",
+    "Se não vai haver reforço, prefiro saber claramente.",
+    "A diferença entre o falado e o feito está grande.",
+    "O elenco é o mesmo, a minha preocupação é maior.",
+    "Preciso reavaliar meu futuro aqui."
+   ],
+   "carinhoso": [
+    "Sei que o mercado é difícil, mas eu tinha me animado.",
+    "Não desisto de você, mas preciso de ajuda em quadra.",
+    "Tentou e não deu? Me conta, eu entendo.",
+    "Queria tanto ter um parceiro novo...",
+    "Ainda acredito no projeto. Só não demora muito.",
+    "Eu aguento mais um pouco, por consideração a você.",
+    "Fiquei olhando a porta do vestiário esperando alguém entrar.",
+    "Chefe, sozinho tá pesado. Tenta de novo por mim?"
+   ]
+  }
+ },
+ "aberturas": {
+  "formal": [
+   "",
+   "",
+   "Olá, chefe.",
+   "Com licença, chefe.",
+   "Prezado GM.",
+   "Se o senhor me permite.",
+   "Peço um minuto do seu tempo."
+  ],
+  "informal": [
+   "",
+   "",
+   "E aí, chefe!",
+   "Fala, GM!",
+   "Ô, chefia!",
+   "Papo reto.",
+   "Chega mais."
+  ],
+  "bravo": [
+   "",
+   "",
+   "Escuta aqui.",
+   "Não vou enrolar.",
+   "Olha só.",
+   "Vou falar na lata.",
+   "Presta atenção."
+  ],
+  "calmo": [
+   "",
+   "",
+   "Chefe, um minuto.",
+   "Queria conversar.",
+   "Com sinceridade:",
+   "Sem estresse.",
+   "Pensei bastante antes de escrever."
+  ],
+  "carinhoso": [
+   "",
+   "",
+   "Oi, chefe.",
+   "Com todo o carinho:",
+   "De coração:",
+   "Sabe que te respeito, né?"
+  ],
+  "empolgado": [
+   "",
+   "",
+   "CHEFE!",
+   "Olha isso!",
+   "Não me aguento!",
+   "Boas notícias!"
+  ]
+ },
+ "respostas": {
+  "banco": {
+   "promessa": [
+    "No seu próximo jogo você é titular. Palavra.",
+    "Fechado: próxima partida sua, você começa.",
+    "Vou mexer na escalação: a vaga é sua no próximo jogo.",
+    "Chega de banco: no próximo jogo você sai jogando.",
+    "Erro meu te deixar fora. Próximo jogo é seu.",
+    "Tira o colete: no próximo você começa.",
+    "Ouvi e concordo. Titular no seu próximo jogo."
+   ],
+   "apoio": [
+    "A concorrência tá forte, mas seu momento chega.",
+    "Tô de olho nos seus números no banco. Segue assim.",
+    "Entendo a frustração. Vamos buscar mais espaço.",
+    "O banco é momentâneo, sua importância não.",
+    "Sua reclamação mostra vontade, e eu gosto disso.",
+    "Continua pronto que a vaga aparece."
+   ],
+   "duro": [
+    "Vaga se conquista em quadra.",
+    "Tem gente rendendo mais na sua posição.",
+    "Se não quer banco, vai pra vitrine.",
+    "Quem escala aqui sou eu."
+   ]
+  },
+  "sozinho": {
+   "promessa": [
+    "Vou ao mercado. Em 10 dias chega reforço.",
+    "Você tem razão: vou atrás de uma troca pra te ajudar.",
+    "Pode esperar, vou trazer alguém à sua altura.",
+    "Já tô negociando. Vem gente nova pro time.",
+    "Não vou te deixar sozinho: reforço a caminho.",
+    "Amanhã mesmo começo a ligar pros outros GMs.",
+    "Vou mexer no elenco, você não vai jogar sozinho.",
+    "Anota: chega companheiro novo."
+   ],
+   "apoio": [
+    "Segura mais um pouco, o resto vai engrenar.",
+    "Você é o nosso líder. Puxa a galera junto.",
+    "Eu vejo o que você tá fazendo. Obrigado por carregar.",
+    "Vamos conversar com o grupo e cobrar mais."
+   ],
+   "duro": [
+    "Craque é pra isso mesmo: decidir.",
+    "Se não aguenta o peso, vai pra vitrine.",
+    "Para de olhar pro lado e faz o seu.",
+    "Reforço não cai do céu. Joga."
+   ]
+  },
+  "fase": {
+   "promessa": [
+    "Vou ao mercado. Em 10 dias chega reforço.",
+    "Você tem razão: vou atrás de uma troca pra te ajudar.",
+    "Pode esperar, vou trazer alguém à sua altura.",
+    "Já tô negociando. Vem gente nova pro time.",
+    "Não vou te deixar sozinho: reforço a caminho.",
+    "Vai ter mudança no elenco, pode esperar.",
+    "Vou caçar reforço pra virar essa temporada."
+   ],
+   "apoio": [
+    "Fase ruim passa. Preciso de você firme.",
+    "Ainda tem temporada pela frente. Acredita.",
+    "Assumo a minha parte. Vamos sair dessa juntos.",
+    "Cabeça erguida: semana que vem é outra história."
+   ],
+   "duro": [
+    "A culpa também é de quem tá em quadra.",
+    "Quem quiser pular do barco vai pra vitrine.",
+    "Menos clima ruim e mais cesta.",
+    "Ganha um jogo primeiro, depois reclama."
+   ]
+  },
+  "cobrado": {
+   "promessa": [
+    "No seu próximo jogo você é titular. Palavra.",
+    "Fechado: próxima partida sua, você começa.",
+    "Vou mexer na escalação: a vaga é sua no próximo jogo.",
+    "Te draftei por um motivo. Segue titular."
+   ],
+   "apoio": [
+    "Te escolhi cedo porque confio. Sem pressa.",
+    "Draft é aposta de temporada inteira. Calma.",
+    "Um bom jogo e tudo muda. Segue trabalhando.",
+    "A cobrança é de fora. Aqui dentro você tem apoio."
+   ],
+   "duro": [
+    "Escolha alta vem com cobrança alta.",
+    "Se não reagir, vai pra vitrine.",
+    "Gastei uma escolha cara pra isso?",
+    "Tá devendo, e muito."
+   ]
+  },
+  "reforco": {
+   "promessa": [
+    "No seu próximo jogo você é titular. Palavra.",
+    "Fechado: próxima partida sua, você começa.",
+    "Vou mexer na escalação: a vaga é sua no próximo jogo."
+   ],
+   "apoio": [
+    "Que bom que curtiu. Façam essa dupla render.",
+    "Foi pensando em você que eu fiz a troca.",
+    "Agora não tem desculpa: vamos brigar.",
+    "Tamo montando um time à sua altura."
+   ],
+   "duro": [
+    "Então mostra isso em quadra.",
+    "Gostou? Agora você tem que render mais.",
+    "Não fiz pra te agradar, fiz pra ganhar.",
+    "Elogio não vale ponto."
+   ]
+  },
+  "voando": {
+   "promessa": [
+    "No seu próximo jogo você é titular. Palavra.",
+    "Fechado: próxima partida sua, você começa.",
+    "Vou mexer na escalação: a vaga é sua no próximo jogo."
+   ],
+   "apoio": [
+    "Fase linda! Continua assim.",
+    "Merecido. Seu trabalho tá aparecendo.",
+    "Aproveita a sequência, tá jogando muito.",
+    "Tô vendo. Você é peça-chave."
+   ],
+   "duro": [
+    "Quero ver manter por um mês.",
+    "Sem salto alto, hein.",
+    "Uma fase boa não te faz intocável.",
+    "Ótimo pra subir seu preço na vitrine."
+   ]
+  },
+  "semana": {
+   "promessa": [
+    "No seu próximo jogo você é titular. Palavra.",
+    "Fechado: próxima partida sua, você começa.",
+    "Vou mexer na escalação: a vaga é sua no próximo jogo.",
+    "Semana dessas merece vaga garantida: segue titular."
+   ],
+   "apoio": [
+    "Que semana! Parabéns.",
+    "Você levou o time nas costas. Obrigado.",
+    "Craque demais. Repete na próxima.",
+    "MVP da firma. Descansa que você merece."
+   ],
+   "duro": [
+    "Fez o que se espera de você.",
+    "Uma semana não é temporada.",
+    "Menos comemoração e mais regularidade.",
+    "Boa hora pra te botar na vitrine valorizado."
+   ]
+  },
+  "mal": {
+   "promessa": [
+    "No seu próximo jogo você é titular. Palavra.",
+    "Fechado: próxima partida sua, você começa.",
+    "Vou mexer na escalação: a vaga é sua no próximo jogo.",
+    "Mesmo nessa fase, você segue titular no próximo jogo."
+   ],
+   "apoio": [
+    "Fase ruim todo craque tem. Tô contigo.",
+    "Respira e volta pro básico que dá certo.",
+    "Um jogo bom resolve. Confio em você.",
+    "Sem peso: trabalha que volta."
+   ],
+   "duro": [
+    "Se não melhorar, vai pra vitrine.",
+    "Preciso de ponto, não de desculpa.",
+    "O banco tá logo ali.",
+    "Treina mais e fala menos."
+   ]
+  },
+  "lesao": {
+   "promessa": [
+    "Sua vaga é sua: voltou, é titular.",
+    "Primeiro jogo depois da recuperação você sai jogando.",
+    "Tá guardado. Na volta você começa."
+   ],
+   "apoio": [
+    "Se cuida primeiro. O time segura.",
+    "Sem pressa de voltar, quero você inteiro.",
+    "Melhoras! Tamo torcendo.",
+    "Faz o tratamento direitinho e volta forte."
+   ],
+   "duro": [
+    "Volta logo que eu não posso esperar pra sempre.",
+    "Se demorar, vai pra vitrine.",
+    "De novo no DM?",
+    "Seu substituto tá gostando da vaga."
+   ]
+  },
+  "feliz": {
+   "promessa": [
+    "No seu próximo jogo você é titular. Palavra.",
+    "Fechado: próxima partida sua, você começa.",
+    "Vou mexer na escalação: a vaga é sua no próximo jogo."
+   ],
+   "apoio": [
+    "Bom demais ter você aqui.",
+    "Você faz o vestiário melhor. Obrigado.",
+    "Enquanto depender de mim, você fica.",
+    "Tamo junto até o título."
+   ],
+   "duro": [
+    "Não se acomoda.",
+    "Feliz eu fico quando ganhar o título.",
+    "Aproveita, porque proposta boa eu escuto.",
+    "Sorriso não faz cesta."
+   ]
+  },
+  "cumprida": {
+   "promessa": [
+    "No seu próximo jogo você é titular. Palavra.",
+    "Fechado: próxima partida sua, você começa.",
+    "Vou mexer na escalação: a vaga é sua no próximo jogo."
+   ],
+   "apoio": [
+    "Palavra dada é palavra cumprida.",
+    "Você merecia. Segue o trabalho.",
+    "Aqui é confiança dos dois lados.",
+    "Tamo junto.",
+    "Fico feliz de ver você feliz.",
+    "É assim que eu gosto de trabalhar."
+   ],
+   "duro": [
+    "Agora é sua vez de entregar.",
+    "Cumpri a minha, quero ver a sua.",
+    "Não se acostuma.",
+    "Vaga de titular não é vitalícia."
+   ]
+  },
+  "quebrada": {
+   "promessa": [
+    "Errei. No próximo jogo você é titular, sem falta.",
+    "Me dá mais uma chance: você começa o próximo.",
+    "Pisei na bola. A vaga é sua na próxima.",
+    "Sem desculpa: falhei. O próximo jogo seu é como titular.",
+    "Dessa vez coloco na agenda com alarme. Você começa.",
+    "Pode cobrar em dobro: próxima partida, titular."
+   ],
+   "apoio": [
+    "Desculpa. Aconteceu um imprevisto na escalação.",
+    "Você tem razão de estar chateado.",
+    "Vamos conversar com calma, não queria te perder.",
+    "Assumo o erro e vou compensar.",
+    "Você não merecia isso. Sinto muito.",
+    "Sua chateação é justa. Obrigado por falar na minha cara.",
+    "Quero recuperar sua confiança com atitude."
+   ],
+   "duro": [
+    "Plano muda, jogador se adapta.",
+    "Se perdeu a confiança, vai pra vitrine.",
+    "Foi decisão técnica e pronto.",
+    "Menos drama.",
+    "Prometi pensando no time, mudei pensando no time.",
+    "Joga bem que não precisa de promessa."
+   ]
+  },
+  "cumprida_r": {
+   "promessa": [
+    "Vou ao mercado. Em 10 dias chega reforço.",
+    "Você tem razão: vou atrás de uma troca pra te ajudar.",
+    "Pode esperar, vou trazer alguém à sua altura.",
+    "Já tô negociando. Vem gente nova pro time.",
+    "Não vou te deixar sozinho: reforço a caminho."
+   ],
+   "apoio": [
+    "Prometi e trouxe. Agora é com vocês.",
+    "Quero todo mundo entrosado.",
+    "Fiz por você e pelo grupo.",
+    "Bora aproveitar o elenco novo.",
+    "Ouvir o elenco faz parte do trabalho.",
+    "Agora vamos colher o resultado juntos."
+   ],
+   "duro": [
+    "Acabou a desculpa. Quero vitória.",
+    "Reforço chegou, agora você tem que aparecer.",
+    "Não se acostuma.",
+    "Mostra que valeu o esforço."
+   ]
+  },
+  "quebrada_r": {
+   "promessa": [
+    "Demorei, mas vou ao mercado. Mais 10 dias.",
+    "Agora é sério: vem reforço.",
+    "Me dá um novo prazo que eu trago alguém.",
+    "Dessa vez trago. Me cobra em 10 dias.",
+    "Vou abrir a carteira: reforço vem aí.",
+    "Falhei no prazo, não vou falhar de novo."
+   ],
+   "apoio": [
+    "Desculpa, o mercado tá difícil.",
+    "Tentei, mas ninguém topou a troca ainda.",
+    "Você tem razão. Sigo procurando.",
+    "Preciso da sua paciência mais um pouco.",
+    "Tentei de verdade, e vou continuar tentando.",
+    "Entendo a revolta. No seu lugar eu estaria igual.",
+    "Não quero te perder por causa disso."
+   ],
+   "duro": [
+    "Não vou fazer troca ruim só pra te agradar.",
+    "Tá insatisfeito? Vai pra vitrine.",
+    "O elenco é esse. Joga.",
+    "Quem negocia sou eu."
+   ]
+  }
+ },
+ "reacoes": {
+  "titular": [
+   "Fechou! Vou cobrar.",
+   "Combinado. Não vacila.",
+   "Tô confiando, hein.",
+   "Vou preparar o tênis.",
+   "Vou cobrar, hein. Tá salvo aqui.",
+   "Se cumprir, viro teu fã.",
+   "Ok. Última chance de me fazer acreditar.",
+   "Já vou separar o uniforme de titular."
+  ],
+  "reforco": [
+   "Traz reforço de verdade, hein.",
+   "Tô de olho no mercado. 10 dias!",
+   "Fechado. Quero ver a contratação.",
+   "Aí sim. Vou esperar a novidade.",
+   "Quero nome e sobrenome do reforço.",
+   "Se vier gente boa, renovo contigo.",
+   "Dez dias. Comecei a contar."
+  ],
+  "apoio": [
+   "Beleza, chefe.",
+   "Tá bom, vou esperar.",
+   "Obrigado pela conversa.",
+   "Valeu pela sinceridade.",
+   "Me senti ouvido.",
+   "Gostei do papo.",
+   "Vou pensar no que disse."
+  ],
+  "duro": [
+   "Nossa. Anotado.",
+   "Era assim que você queria motivar alguém?",
+   "Depois não reclama.",
+   "Meu empresário vai adorar saber disso.",
+   "Tá bom então. Guardei essa.",
+   "Nem precisava desse tom.",
+   "Vou responder em quadra... ou não."
+  ],
+  "apoio_bom": [
+   "Valeu, chefe!",
+   "É nóis!",
+   "Muito obrigado.",
+   "Seguimos!"
+  ],
+  "duro_bom": [
+   "Poxa, eu só vim contar coisa boa.",
+   "Que frieza...",
+   "Ok, sem festa então.",
+   "Vou lembrar disso."
+  ]
+ }
+}
