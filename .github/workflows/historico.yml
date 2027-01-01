@@ -1,0 +1,22 @@
+name: Ler historico
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install espn_api==1.0.1
+      - run: python historico.py
+      - name: Salvar o arquivo no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add historico_passado.json
+          git diff --cached --quiet || git commit -m "Histórico das temporadas passadas"
+          git push
