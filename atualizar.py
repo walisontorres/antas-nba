@@ -282,6 +282,21 @@ def adversario(t, m):
     return getattr(outro, "team_id", outro), meu, dele
 
 
+def confrontos(times, atual, vivo):
+    """{rodada: confrontos com placar}. A rodada atual usa o placar ao vivo da ESPN."""
+    ids, saida = {t.team_id for t in times}, {}
+    for t in times:
+        for numero, m in enumerate(t.schedule, 1):
+            rival, meu, dele = adversario(t, m)
+            if numero != atual and rival in ids and t.team_id < rival:
+                saida.setdefault(numero, []).append({"a": t.team_id, "b": rival, "pa": round(meu, 1), "pb": round(dele, 1)})
+    for jogo in vivo:
+        (a, pa, _), (b, pb, _) = lados(jogo)
+        if a in ids and b in ids:
+            saida.setdefault(atual, []).append({"a": a, "b": b, "pa": round(pa, 1), "pb": round(pb, 1)})
+    return dict(sorted(saida.items()))
+
+
 def classificacao(times, semanas, vagas, atual, vezes=4000):
     """Tabela por conferência, projeção por simulação e chave dos playoffs."""
     sorteio = random.Random(atual * 1000 + semanas)
@@ -362,6 +377,7 @@ if __name__ == "__main__":
              "atualizado": datetime.now(timezone.utc).isoformat(),
              "times": times, "livres": livres,
              "premios": premios(boxes, anterior, nomes),
+             "rodadas": confrontos(liga.teams, liga.currentMatchupPeriod, liga.box_scores()),
              "classificacao": classificacao(liga.teams, liga.settings.reg_season_count,
                                             liga.settings.playoff_team_count, liga.currentMatchupPeriod)}
 
@@ -385,7 +401,7 @@ if __name__ == "__main__":
     for t in dados["times"]:
         del t["recados"]  # os recados são privados: ficam só no banco de dados
     Path("site").mkdir(exist_ok=True)
-    for arquivo in ("index.html", "app.js", "config.js", "frases.json"):
+    for arquivo in ("index.html", "estilo.css", "app.js", "config.js", "frases.json"):
         shutil.copy(arquivo, f"site/{arquivo}")
     anos = json.loads(historico.ARQUIVO.read_text(encoding="utf-8")) if historico.ARQUIVO.exists() else {}
     anos[str(ANO)] = historico.temporada(liga.teams, [j for d in sorted(boxes) for j in boxes[d]], ANO, False)

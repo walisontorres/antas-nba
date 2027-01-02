@@ -11,22 +11,26 @@ const cofre = {
 };
 const db = C.url && C.chave && window.supabase ? window.supabase.createClient(C.url, C.chave, {auth: {storage: cofre}}) : null;
 const aberto = {};
-let D, F, H = {}, gm = null, aba = 'time', timeSel = 0, periodo = 'ano', busca = '', comparar = [], msgs = [], ordem = 'media', propostas = [];
+let D, F, H = {}, gm = null, aba = 'time', timeSel = 0, periodo = 'ano', busca = '', comparar = [], msgs = [], ordem = 'media', propostas = [], rodada = null;
 const troca = {meu: null, outro: null, envio: [], recebo: []};
 
 const time = id => D.times.find(t => t.id === id);
 const jogadores = () => D.times.flatMap(t => t.elenco.map(j => ({...j, dono: t.nome}))).concat(D.livres.map(j => ({...j, dono: 'Livre'})));
-const cara = h => h >= 75 ? '😄' : h >= 45 ? '😐' : '😡';
-const camisa = (nome, humor) => {
-  const cor = [...nome].reduce((a, c) => a + c.charCodeAt(0), 0) * 37 % 360;
-  const ini = nome.split(' ').slice(0, 2).map(p => p[0]).join('');
-  return `<div class="camisa"><svg viewBox="0 0 46 46" width="46" height="46"><path d="M10 4h8q5 9 10 0h8l1 12 5 3v23H4V19l5-3z" fill="hsl(${cor} 55% 40%)"/><text x="23" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${esc(ini)}</text></svg>${humor == null ? '' : `<span>${cara(humor)}</span>`}</div>`;
-};
-const medidor = h => `<div class="bar"><i style="width:${h}%;background:hsl(${h * 1.2} 70% 50%)"></i></div><small>Satisfação ${h}%</small>`;
+const faixaHumor = h => h >= 75 ? 'alto' : h >= 45 ? '' : 'baixo';
+const camisa = (nome, humor) => `<div class="camisa">${esc(nome.split(' ').slice(0, 2).map(p => p[0]).join(''))}${humor == null ? '' : `<i class="${faixaHumor(humor)}"></i>`}</div>`;
+const medidor = h => `<div class="bar"><i class="${faixaHumor(h)}" style="width:${h}%"></i></div><small>Satisfação ${h}%</small>`;
+const machucado = j => j?.lesao ? ' <span class="tag neg">Lesão</span>' : '';
 
 /* ---------- Vestiário ---------- */
-const AGRADOS = {folga: '🛌 Folga', festa: '🎉 Festa do elenco', elogio: '🎤 Elogio em público', conversa: '☕ Conversa', presente: '🎁 Presente'};
-const escudo = t => `<span class="escudo">${esc(t.nome.split(' ').map(p => p[0]).join('').slice(0, 3))}${t.logo ? `<img src="${esc(t.logo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+const AGRADOS = {folga: 'Folga', festa: 'Festa do elenco', elogio: 'Elogio em público', conversa: 'Conversa', presente: 'Presente'};
+// logo escolhido pelo GM; se não abrir (a ESPN bloqueia os enviados por lá), usa o da franquia da NBA, e por último as iniciais
+const SIGLAS = {hawks: 'atl', celtics: 'bos', nets: 'bkn', hornets: 'cha', bulls: 'chi', cavaliers: 'cle', mavericks: 'dal', nuggets: 'den', pistons: 'det', warriors: 'gs', rockets: 'hou', pacers: 'ind', clippers: 'lac', lakers: 'lal', grizzlies: 'mem', heat: 'mia', bucks: 'mil', timberwolves: 'min', pelicans: 'no', knicks: 'ny', thunder: 'okc', magic: 'orl', '76ers': 'phi', suns: 'phx', blazers: 'por', kings: 'sac', spurs: 'sa', raptors: 'tor', jazz: 'utah', wizards: 'wsh'};
+const daFranquia = (t, mapa) => t.nome.toLowerCase().split(/\s+/).map(p => Object.hasOwn(mapa, p) && mapa[p]).find(Boolean);
+const escudo = t => {
+  const sigla = daFranquia(t, SIGLAS), nba = sigla ? `https://a.espncdn.com/i/teamlogos/nba/500/${sigla}.png` : '';
+  const fontes = [t.logo, nba].filter(Boolean);
+  return `<span class="escudo">${esc(t.nome.trim().split(/\s+/).map(p => p[0]).join('').slice(0, 3))}${fontes.length ? `<img src="${esc(fontes[0])}" data-reserva="${esc(fontes[1])}" alt="" referrerpolicy="no-referrer" onerror="const r=this.dataset.reserva;this.dataset.reserva='';r?this.src=r:this.remove()">` : ''}</span>`;
+};
 const reacaoAgrado = (a, j) => {
   const estado = j?.lesao ? 'lesao' : j?.jb >= 2 ? 'banco' : j?.humor < 40 ? 'chateado' : 'ok';
   return sorteia(F.agrados[a.tipo][estado], a.id);
@@ -65,8 +69,14 @@ const UNIFORMES = {
   wizards: ['#e31837', 'WASHINGTON', '#fff', '#fff', '#002b5c', '#002b5c']
 };
 // time fora da NBA: cor própria e o nome dele no peito
-const uniforme = t => t.nome.toLowerCase().split(/\s+/).map(p => Object.hasOwn(UNIFORMES, p) && UNIFORMES[p]).find(Boolean)
+const uniforme = t => daFranquia(t, UNIFORMES)
   || [`hsl(${(t.id * 47) % 360} 62% 38%)`, t.nome.trim().toUpperCase(), '#fff', '#fff', '', '#ffd36b'];
+// cores do placar: a da franquia, com texto claro ou escuro conforme o contraste
+const coresTime = t => {
+  const [pano, , , , , faixa] = uniforme(t), hex = pano.length === 4 ? pano.replace(/[^#]/g, '$&$&') : pano;
+  const [r, g, b] = /^#/.test(hex) ? [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)) : [0, 0, 0];
+  return `--time:${pano};--sobre:${r * .299 + g * .587 + b * .114 > 150 ? '#141414' : '#fff'};--faixa:${faixa}`;
+};
 // camisa aposentada, frente e costas, com o uniforme da franquia e o número do jogador
 function manto(nome, t, num) {
   const [pano, peito, letra, cor, borda, faixa, riscas] = uniforme(t);
@@ -87,7 +97,7 @@ function manto(nome, t, num) {
 const temp = a => `${a - 1}/${String(a).slice(2)}`;
 function recordes(lista) {
   if (!lista.some(j => j.pts)) return '<small>Os recordes aparecem depois da primeira leitura do histórico.</small>';
-  const tabela = (titulo, cab, linhas) => `<h4>${titulo}</h4><table class="rec"><tr><th>#</th><th>Jogador</th>${cab.map(c => `<th>${c}</th>`).join('')}</tr>${linhas.map((l, i) => `<tr><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${esc(l[0])}</td>${l.slice(1).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
+  const tabela = (titulo, cab, linhas) => `<section><h4>${titulo}</h4><table class="rec"><tr><th>#</th><th>Jogador</th>${cab.map(c => `<th>${c}</th>`).join('')}</tr>${linhas.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l[0])}</td>${l.slice(1).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table></section>`;
   const top = (campo, n) => [...lista].filter(j => j[campo][0]).sort((a, b) => b[campo][0] - a[campo][0]).slice(0, n);
   return tabela('Maiores pontuadores', ['Pts', 'Jogos', 'Média'], lista.filter(j => j.pts).slice(0, 10).map(j => [j.nome, j.pts, j.j, j.j ? (j.pts / j.j).toFixed(1) : '–']))
     + tabela('Recorde em um jogo', ['Pts', 'Temp.'], top('max', 5).map(j => [j.nome, j.max[0], temp(j.max[1])]))
@@ -109,29 +119,29 @@ async function telaTime() {
   const resumoIdolo = j => `${j.pts} pts · ${j.j} jogos · ${j.anos.length > 1 ? j.anos.length + ' temporadas' : j.anos[0]}`;
 
   let html = `<select id="sel" aria-label="Time">${D.times.map((t, i) => `<option value="${i}" ${i == timeSel ? 'selected' : ''}>${i + 1}. ${esc(t.nome)} (${t.v}-${t.d}) · ${esc(t.gm)}</option>`).join('')}</select>
-  <div class="r f">${escudo(t)}<div class="t"><b class="nome">${esc(t.nome)}</b><br><small>GM ${esc(t.gm)}</small></div></div>
-  <div class="r">🏆 <b>Títulos</b><br>${h.titulos.length ? h.titulos.map(a => `<span class="selo">🏆 ${a - 1}/${String(a).slice(2)}</span>`).join(' ') : '<small>Ainda sem título.</small>'}</div>
-  <div class="r">👕 <b>Camisas aposentadas</b><div class="parede">${apos.map(a => `<figure>${manto(a.jogador, t, h.idolos.find(j => j.id === a.player_id)?.num)}<figcaption><b>${esc(a.jogador)}</b><br><small>${esc(a.detalhe)}</small></figcaption>${meu ? `<button data-tirar="${a.player_id}" aria-label="Retirar homenagem">✖</button>` : ''}</figure>`).join('')}</div>${apos.length ? '' : '<small>Nenhuma camisa aposentada.</small>'}
-  ${meu ? `<details data-d="apo" ${aberto.apo ? 'open' : ''}><summary>Escolher quem homenagear</summary>${h.idolos.filter(j => !jaTem(j.id)).map(j => `<div class="l"><span>${h.sugeridos.includes(j.id) ? '⭐ ' : ''}${esc(j.nome)}<br><small>${resumoIdolo(j)}</small></span><button data-aposentar="${j.id}">👕</button></div>`).join('') || (h.idolos.length ? 'Todos já homenageados. ' : 'Sem histórico ainda. ')}<small>⭐ sugestão do site</small></details>` : ''}</div>
-  <div class="r">📈 <b>Recordes da franquia</b><details data-d="rec" ${aberto.rec !== false ? 'open' : ''}><summary>Ver tabela</summary>${recordes(h.idolos)}</details></div>
-  <div class="r">Clima do vestiário${medidor(t.humor)}</div>
-  <div class="r">©️ <b>Capitão</b>${cap ? `<div class="f">${camisa(cap.jogador, jc?.humor)}<div class="t">${esc(cap.jogador)}<br><small>${jc ? esc(sorteia(F.capitao[jc.humor < 40 ? 'novo_chateado' : 'novo'], cap.player_id + t.id)) : 'Não está mais no elenco.'}</small></div></div>${meu && cap.anterior && Date.now() - new Date(cap.escolhido) < 14 * 864e5 ? `<small>${esc(cap.anterior)}: “${esc(sorteia(F.capitao.saiu, cap.player_id))}”</small>` : ''}` : '<br><small>Sem capitão.</small>'}
-  ${meu ? `<select id="capitao"><option value="">Nomear capitão…</option>${t.elenco.map(j => `<option value="${j.id}">${esc(j.nome)}</option>`).join('')}</select>` : ''}</div>`;
+  <section class="placar" style="${coresTime(t)}"><div class="f">${escudo(t)}<div class="t"><b class="nome">${esc(t.nome)}</b><small>GM ${esc(t.gm)}</small></div></div>
+  <dl class="dados"><div><dt>Campanha</dt><dd>${t.v}-${t.d}</dd></div><div><dt>Na liga</dt><dd>${timeSel + 1}º</dd></div><div><dt>Clima</dt><dd>${t.humor}%</dd></div><div><dt>Títulos</dt><dd>${h.titulos.length}</dd></div></dl>
+  ${h.titulos.length ? `<div class="anos">Campeão em ${h.titulos.map(temp).join(', ')}</div>` : ''}</section>
+  <h2>Camisas aposentadas</h2><div class="parede">${apos.map(a => `<figure>${manto(a.jogador, t, h.idolos.find(j => j.id === a.player_id)?.num)}<figcaption><b>${esc(a.jogador)}</b><br><small>${esc(a.detalhe)}</small></figcaption>${meu ? `<button data-tirar="${a.player_id}" aria-label="Retirar homenagem">Retirar</button>` : ''}</figure>`).join('')}</div>${apos.length ? '' : '<small>Nenhuma camisa aposentada.</small>'}
+  ${meu ? `<details data-d="apo" ${aberto.apo ? 'open' : ''}><summary>Escolher quem homenagear</summary>${h.idolos.filter(j => !jaTem(j.id)).map(j => `<div class="l"><span>${esc(j.nome)}${h.sugeridos.includes(j.id) ? ' <span class="tag">Sugestão</span>' : ''}<br><small>${resumoIdolo(j)}</small></span><button data-aposentar="${j.id}">Aposentar</button></div>`).join('') || (h.idolos.length ? 'Todos já homenageados.' : 'Sem histórico ainda.')}</details>` : ''}
+  <div class="duas"><div><h2>Capitão</h2>${cap ? `<div class="r"><div class="f">${camisa(cap.jogador, jc?.humor)}<div class="t"><b>${esc(cap.jogador)}</b><br><small>${jc ? esc(sorteia(F.capitao[jc.humor < 40 ? 'novo_chateado' : 'novo'], cap.player_id + t.id)) : 'Não está mais no elenco.'}</small></div></div>${meu && cap.anterior && Date.now() - new Date(cap.escolhido) < 14 * 864e5 ? `<p><small>${esc(cap.anterior)}: “${esc(sorteia(F.capitao.saiu, cap.player_id))}”</small></p>` : ''}</div>` : '<small>Sem capitão.</small>'}
+  ${meu ? `<select id="capitao" aria-label="Nomear capitão"><option value="">Nomear capitão…</option>${t.elenco.map(j => `<option value="${j.id}">${esc(j.nome)}</option>`).join('')}</select>` : ''}`;
   if (meu) {
     const j = t.elenco.find(j => j.id === semana?.player_id);
-    html += `<div class="r">🎁 <b>Agrado da semana</b><br>${semana ? `${AGRADOS[semana.tipo]} para ${esc(semana.jogador)}<div class="eu">“${esc(reacaoAgrado(semana, j))}”</div><small>Próximo liberado em ${new Date(+new Date(semana.criado) + 7 * 864e5).toLocaleDateString('pt-BR')}.</small>`
-      : `<select id="agradado">${t.elenco.map(j => `<option value="${j.id}">${esc(j.nome)}</option>`).join('')}</select>${Object.entries(AGRADOS).map(([k, n]) => `<button data-agrado="${k}">${n}</button>`).join(' ')}<br><small>Um por semana. Cada jogador reage de um jeito.</small>`}</div>`;
+    html += `<h2>Agrado da semana</h2>${semana ? `<div class="r">${AGRADOS[semana.tipo]} para ${esc(semana.jogador)}<p>“${esc(reacaoAgrado(semana, j))}”</p><small>Próximo liberado em ${new Date(+new Date(semana.criado) + 7 * 864e5).toLocaleDateString('pt-BR')}.</small></div>`
+      : `<select id="agradado" aria-label="Jogador que recebe o agrado">${t.elenco.map(j => `<option value="${j.id}">${esc(j.nome)}</option>`).join('')}</select><div class="opcoes">${Object.entries(AGRADOS).map(([k, n]) => `<button data-agrado="${k}">${n}</button>`).join('')}</div><small>Um por semana. Cada jogador reage de um jeito.</small>`}`;
   }
-  html += `  <h2>Elenco</h2><small>Valeu e Banco: pontos dos últimos 14 dias</small>
-  ${t.elenco.map(j => `<div class="r f">${camisa(j.nome, j.humor)}<div class="t">${esc(j.nome)}${cap?.player_id === j.id ? ' ©️' : ''}${j.lesao ? ' 🚑' : ''}<br><small>${esc(j.pos)} · ${esc(j.nba)} · média ${j.media} · total ${j.st.ano?.tot.FP ?? '–'}${j.pick ? ` · draft ${j.pick}º` : ''}<br>valeu ${j.valeu} · banco ${j.banco}</small>${medidor(j.humor)}<small class="m">${(j.motivos || []).map(([t, v]) => `<span class="${v > 0 ? 'win' : 'neg'}">${v > 0 ? '▲' : '▼'} ${esc(t)}</span>`).join(' ')}</small></div></div>`).join('')}
-  <h2>Última rodada</h2>${t.ultima.map(j => `<div class="l${j.valeu ? '' : ' fora'}"><span>${esc(j.slot)} · ${esc(j.nome)}${j.valeu ? '' : ' (não contou)'}</span><b>${j.pts}</b></div>`).join('') || 'Sem jogos encerrados.'}`;
-  if (h.temporadas.length) html += `<details data-d="hist" ${aberto.hist ? 'open' : ''}><summary><b>📜 História da franquia</b></summary>${h.temporadas.map(s => `<div class="r"><b>${s.ano - 1}/${String(s.ano).slice(2)}</b> · ${esc(s.nome)} <small>${s.pos ? s.pos + 'º lugar' : ''}</small><br><small>${s.elenco.map(([n, p]) => `${esc(n)}${p ? ` (${p})` : ''}`).join(' · ')}</small></div>`).join('')}</details>`;
+  html += `<h2>Última rodada</h2>${t.ultima.map(j => `<div class="l${j.valeu ? '' : ' fora'}"><span>${esc(j.nome)} <small>${esc(j.slot)}${j.valeu ? '' : ' · não contou'}</small></span><b>${j.pts}</b></div>`).join('') || 'Sem jogos encerrados.'}</div>
+  <div><h2>Elenco</h2><small>Valeu e banco são os pontos dos últimos 14 dias.</small><div class="linhas">
+  ${t.elenco.map(j => `<div class="r f">${camisa(j.nome, j.humor)}<div class="t"><b>${esc(j.nome)}</b>${cap?.player_id === j.id ? ' <span class="tag">Capitão</span>' : ''}${machucado(j)}<br><small>${esc(j.pos)} · ${esc(j.nba)} · total ${j.st.ano?.tot.FP ?? '–'}${j.pick ? ` · draft ${j.pick}º` : ''}<br>valeu ${j.valeu} · banco ${j.banco}</small>${medidor(j.humor)}<small class="m">${(j.motivos || []).map(([t, v]) => `<span class="${v > 0 ? 'win' : 'neg'}">${v > 0 ? '+' : '−'} ${esc(t)}</span>`).join('')}</small></div><div class="num">${j.media}<small>média</small></div></div>`).join('')}</div></div></div>
+  <details data-d="rec" ${aberto.rec !== false ? 'open' : ''}><summary><h2 style="display:inline">Recordes da franquia</h2></summary><div class="recs">${recordes(h.idolos)}</div></details>`;
+  if (h.temporadas.length) html += `<details data-d="hist" ${aberto.hist ? 'open' : ''}><summary><h2 style="display:inline">História da franquia</h2></summary>${h.temporadas.map(s => `<div class="r"><b>${s.ano - 1}/${String(s.ano).slice(2)}</b> · ${esc(s.nome)} <small>${s.pos ? s.pos + 'º lugar' : ''}</small><br><small>${s.elenco.map(([n, p]) => `${esc(n)}${p ? ` (${p})` : ''}`).join(' · ')}</small></div>`).join('')}</details>`;
   return html;
 }
 
 /* ---------- Prêmios ---------- */
-const telaPremios = () => `<h2>Prêmios do último confronto</h2>` + (D.premios.map(p =>
-  `<div class="r">${p.emoji} <small>${esc(p.titulo)}</small><br><b>${esc(p.quem)}</b><br>${esc(p.detalhe)}</div>`).join('') || 'Ainda não há confronto encerrado.');
+const telaPremios = () => `<h2>Prêmios do último confronto</h2><div class="premios">` + (D.premios.map(p =>
+  `<div class="r"><small>${esc(p.titulo)}</small><b>${esc(p.quem)}</b>${esc(p.detalhe)}</div>`).join('') || 'Ainda não há confronto encerrado.') + '</div>';
 
 /* ---------- Pesquisa e comparação ---------- */
 const PER = {ult: 'Último jogo', d7: '7 dias', d15: '15 dias', d30: '30 dias', ano: 'Temporada'};
@@ -159,20 +169,20 @@ function lista() {
   return jogadores().filter(j => `${j.nome} ${j.pos} ${j.nba} ${j.dono}`.toLowerCase().includes(q))
     .sort((a, b) => v(b) - v(a)).slice(0, 60).map(j => {
       const s = j.st[periodo] || {};
-      return `<div class="r f">${camisa(j.nome, j.humor)}<div class="t">${esc(j.nome)}${j.lesao ? ' 🚑' : ''} <b>${fmt('FP', s.FP)}</b> <small>total ${fmt('FP', s.tot?.FP)}</small><br><small>${esc(j.pos)} · ${esc(j.nba)} · ${esc(j.dono)}<br>${['PTS', 'REB', 'AST', 'STL', 'BLK'].map(k => `${fmt(k, s[k])} ${k} (${fmt(k, s.tot?.[k])})`).join(' · ')}</small></div>
-      <button data-cmp="${j.id}" class="${comparar.includes(j.id) ? 'on' : ''}" aria-label="Comparar">⚖️</button></div>`;
+      return `<div class="r f">${camisa(j.nome, j.humor)}<div class="t"><b>${esc(j.nome)}</b>${machucado(j)}<br><small>${esc(j.pos)} · ${esc(j.nba)} · ${esc(j.dono)}<br>${['PTS', 'REB', 'AST', 'STL', 'BLK'].map(k => `${fmt(k, s[k])} ${k} (${fmt(k, s.tot?.[k])})`).join(' · ')}</small></div><div class="num">${fmt('FP', s.FP)}<small>total ${fmt('FP', s.tot?.FP)}</small></div>
+      <button data-cmp="${j.id}" class="${comparar.includes(j.id) ? 'on' : ''}" aria-pressed="${comparar.includes(j.id)}">Comparar</button></div>`;
     }).join('') || 'Ninguém encontrado.';
 }
-const telaPesquisa = () => `<input id="busca" placeholder="Nome, time da NBA, posição ou GM" value="${esc(busca)}">
+const telaPesquisa = () => `<h2>Pesquisa</h2><div class="filtros"><input id="busca" aria-label="Buscar" placeholder="Nome, time da NBA, posição ou GM" value="${esc(busca)}">
   <select id="per" aria-label="Período">${Object.entries(PER).map(([k, n]) => `<option value="${k}" ${k === periodo ? 'selected' : ''}>${n}</option>`).join('')}</select>
-  <select id="ord" aria-label="Ordenar"><option value="media" ${ordem === 'media' ? 'selected' : ''}>Ordenar pela média</option><option value="total" ${ordem === 'total' ? 'selected' : ''}>Ordenar pelo total</option></select>
-  <small>Média por jogo e, entre parênteses, o total. Toque em ⚖️ em dois jogadores para comparar.</small><div id="quadro">${quadro()}</div><div id="lista">${lista()}</div>`;
+  <select id="ord" aria-label="Ordenar"><option value="media" ${ordem === 'media' ? 'selected' : ''}>Ordenar pela média</option><option value="total" ${ordem === 'total' ? 'selected' : ''}>Ordenar pelo total</option></select></div>
+  <small>Média por jogo e, entre parênteses, o total. Toque em Comparar em dois jogadores.</small><div id="quadro">${quadro()}</div><div id="lista" class="linhas">${lista()}</div>`;
 
 /* ---------- Login ---------- */
-const telaLogin = () => db ? `<h2>Entrar</h2><form id="login"><input type="email" id="email" placeholder="E-mail" autocomplete="username" required>
-  <input type="password" id="senha" placeholder="Senha" autocomplete="current-password" required>
+const telaLogin = () => db ? `<div class="entrar"><h2>Entrar</h2><form id="login"><input type="email" id="email" aria-label="E-mail" placeholder="E-mail" autocomplete="username" required>
+  <input type="password" id="senha" aria-label="Senha" placeholder="Senha" autocomplete="current-password" required>
   <label class="lembrar"><input type="checkbox" id="lembrar" ${lembrar() ? 'checked' : ''}> Manter conectado neste aparelho</label>
-  <button>Entrar</button></form><div id="erro"></div>`
+  <button class="pri">Entrar</button></form><div id="erro" role="alert"></div></div>`
   : '<div class="r">O login ainda não foi configurado.</div>';
 const semTime = () => `<div class="r">Sua conta ainda não está ligada a um time. Fale com o comissário.</div><button data-sair>Sair</button>`;
 
@@ -186,25 +196,25 @@ function cartao(m) {
     const bom = ['reforco', 'voando', 'semana', 'feliz', 'cumprida', 'cumprida_r'].includes(m.tipo);
     const grupo = m.resposta_tipo === 'promessa' ? (PEDE_REFORCO.includes(m.tipo) ? 'reforco' : 'titular') : m.resposta_tipo + (bom ? '_bom' : '');
     corpo = `<div class="eu">Você: ${esc(m.resposta)}</div><div class="r">${esc(sorteia(F.reacoes[grupo], m.id))}</div>`;
-    if (m.promessa) corpo += `<small>Promessa: ${{pendente: PEDE_REFORCO.includes(m.tipo) ? '⏳ contrate alguém em até 10 dias' : '⏳ aguardando o próximo jogo dele', cumprida: '✅ cumprida', quebrada: '💢 quebrada', cancelada: 'cancelada'}[m.promessa]}</small>`;
+    if (m.promessa) corpo += `<small>Promessa: ${{pendente: PEDE_REFORCO.includes(m.tipo) ? 'contrate alguém em até 10 dias' : 'aguardando o próximo jogo dele', cumprida: 'cumprida', quebrada: 'quebrada', cancelada: 'cancelada'}[m.promessa]}</small>`;
   } else {
     const n = giro[m.id] || 0;
-    corpo = `<div class="resp">${[['promessa', '🤞'], ['apoio', '👍'], ['duro', '😠']].map(([tipo, e], i) => {
+    corpo = `<div class="resp">${[['promessa', 'Prometer'], ['apoio', 'Apoiar'], ['duro', 'Cobrar']].map(([tipo, e], i) => {
       const todas = (F.respostas[m.tipo] || F.respostas.feliz)[tipo];
       const novas = todas.filter(t => !msgs.some(o => o.resposta === t)); // não repete o que você já mandou
       const txt = sorteia(novas.length ? novas : todas, m.id * 7 + i * 3 + n);
-      return `<button data-resp="${m.id}" data-tipo="${tipo}" data-txt="${esc(txt)}">${e} ${esc(txt)}</button>`;
-    }).join('')}<small>🤞 aqui é promessa de ${PEDE_REFORCO.includes(m.tipo) ? 'contratar alguém em 10 dias' : 'escalar no próximo jogo dele'}.</small><button data-mais="${m.id}">🔄 Outras respostas</button></div>`;
+      return `<button data-resp="${m.id}" data-tipo="${tipo}" data-txt="${esc(txt)}"><small>${e}</small>${esc(txt)}</button>`;
+    }).join('')}<small>Prometer, aqui, é ${PEDE_REFORCO.includes(m.tipo) ? 'contratar alguém em 10 dias' : 'escalar no próximo jogo dele'}.</small><button data-mais="${m.id}">Outras respostas</button></div>`;
   }
-  return `<div class="r"><div class="f">${camisa(m.jogador, j?.humor)}<div class="t"><b>${esc(m.jogador)}</b> ${m.emoji}<br><small>${new Date(m.criada).toLocaleString('pt-BR')}</small></div></div><p>${esc(m.texto)}</p>${corpo}</div>`;
+  return `<div class="r"><div class="f">${camisa(m.jogador, j?.humor)}<div class="t"><b>${esc(m.jogador)}</b><br><small>${new Date(m.criada).toLocaleString('pt-BR')}</small></div></div><p>${esc(m.texto)}</p>${corpo}</div>`;
 }
 async function telaCaixa() {
   if (!gm) return gm === false ? semTime() : telaLogin();
   const {data, error} = await db.from('mensagens').select('*').eq('team_id', gm.team_id).order('criada', {ascending: false}).limit(50);
   if (error) return `<div class="r">Erro: ${esc(error.message)}</div>`;
   msgs = data;
-  return `<h2>${esc(time(gm.team_id)?.nome)}</h2><small>Toda promessa 🤞 é cobrada depois.</small>
-    ${msgs.map(cartao).join('') || '<div class="r">Vestiário em paz por enquanto.</div>'}`;
+  return `<div class="estreito"><h2>Recados do ${esc(time(gm.team_id)?.nome)}</h2><small>Toda promessa é cobrada depois.</small>
+    ${msgs.map(cartao).join('') || '<div class="r">Vestiário em paz por enquanto.</div>'}</div>`;
 }
 
 /* ---------- Mercado ---------- */
@@ -218,25 +228,36 @@ async function telaMercado() {
   const marcado = id => d.data.some(x => x.team_id === gm.team_id && x.player_id === id);
   propostas = p.data;
   return `<h2>Na vitrine</h2>${d.data.filter(x => time(x.team_id)?.elenco.some(j => j.id === x.player_id)).map(x => `<div class="l"><span>${esc(x.jogador)}</span><small>${nome(x.team_id)}</small></div>`).join('') || 'Ninguém à disposição.'}
-  <h2>Meus jogadores</h2><small>Toque para pôr ou tirar da vitrine.</small><div>${meu.elenco.map(j => `<button data-vitrine="${j.id}" data-nome="${esc(j.nome)}" class="${marcado(j.id) ? 'on' : ''}">${esc(j.nome)}</button> `).join('')}</div>
+  <h2>Meus jogadores</h2><small>Toque para pôr ou tirar da vitrine.</small><div class="chips">${meu.elenco.map(j => `<button data-vitrine="${j.id}" data-nome="${esc(j.nome)}" class="${marcado(j.id) ? 'on' : ''}">${esc(j.nome)}</button> `).join('')}</div>
   <h2>Nova proposta</h2><select id="toutro"><option value="">Com qual time?</option>${D.times.filter(t => t.id !== gm.team_id).map(t => `<option value="${t.id}" ${t.id === troca.outro ? 'selected' : ''}>${esc(t.nome)} · ${esc(t.gm)}</option>`).join('')}</select>
   ${troca.outro ? `<h3>Quero receber</h3><div class="chips">${chips(troca.outro, troca.recebo, 'recebo')}</div>
   <h3>Vou enviar</h3><div class="chips">${chips(gm.team_id, troca.envio, 'envio')}</div>
   <textarea id="nota" placeholder="Bilhete para o outro GM (opcional)" maxlength="500"></textarea>
-  <button data-propor>📨 Enviar proposta</button>` : ''}
+  <button data-propor class="pri">Enviar proposta</button>` : ''}
   <small>Aceitou aqui? A troca oficial ainda precisa ser feita na ESPN.</small>
   <h2>Propostas</h2>${p.data.map(x => {
-    const acoes = x.status !== 'aberta' ? '' : x.para === gm.team_id ? `<button data-dec="${x.id}" data-st="aceita">Aceitar</button> <button data-dec="${x.id}" data-st="recusada">Recusar</button>` : `<button data-dec="${x.id}" data-st="cancelada">Cancelar</button>`;
-    return `<div class="r"><b>${nome(x.de)} → ${nome(x.para)}</b> <small>${esc(x.status)}</small><br>Oferece: ${esc(x.oferece)}<br>Pede: ${esc(x.pede)}<br><i>${esc(x.bilhete)}</i><br><button data-ver="${x.id}">🧮 Ver stats</button> ${acoes}</div>`;
+    const acoes = x.status !== 'aberta' ? '' : x.para === gm.team_id ? `<button data-dec="${x.id}" data-st="aceita" class="pri">Aceitar</button> <button data-dec="${x.id}" data-st="recusada">Recusar</button>` : `<button data-dec="${x.id}" data-st="cancelada">Cancelar</button>`;
+    return `<div class="r"><b>${nome(x.de)} → ${nome(x.para)}</b> <span class="tag">${esc(x.status)}</span><p><small>Oferece</small> ${esc(x.oferece)}<br><small>Pede</small> ${esc(x.pede)}</p>${x.bilhete ? `<p>“${esc(x.bilhete)}”</p>` : ''}<div class="opcoes"><button data-ver="${x.id}">Ver stats</button> ${acoes}</div></div>`;
   }).join('') || 'Nenhuma proposta.'}`;
 }
 
 /* ---------- Classificação ---------- */
+// confrontos da rodada, com botões para ir e voltar; ao entrar na aba, abre na atual
+function telaRodada() {
+  const todas = Object.keys(D.rodadas || {}).map(Number), {semana: atual, semanas} = D.classificacao;
+  if (!todas.length) return '';
+  const n = todas.includes(rodada) ? rodada : todas.includes(atual) ? atual : todas.at(-1), i = todas.indexOf(n);
+  const meu = j => j.a === gm?.team_id || j.b === gm?.team_id;
+  const lado = (id, pts, outro) => `<div class="lado${n <= atual && pts < outro ? ' atras' : ''}">${escudo(time(id))}<span>${esc(time(id)?.nome)}</span><b>${n > atual ? '–' : pts.toFixed(1)}</b></div>`;
+  const passo = (alvo, rotulo, seta) => `<button data-rodada="${alvo ?? ''}" aria-label="${rotulo}" ${alvo == null ? 'disabled' : ''}>${seta}</button>`;
+  return `<div class="rodada">${passo(todas[i - 1], 'Rodada anterior', '‹')}<div><h2>${n > semanas ? `Playoffs, semana ${n - semanas}` : `Rodada ${n}`}</h2><small>${n === atual ? 'Acontecendo agora' : n < atual ? 'Encerrada' : 'Ainda não começou'}</small></div>${passo(todas[i + 1], 'Próxima rodada', '›')}${n !== atual && todas.includes(atual) ? `<button data-rodada="${atual}" class="atual">Rodada atual</button>` : ''}</div>
+  <div class="jogos">${[...D.rodadas[n]].sort((x, y) => meu(y) - meu(x)).map(j => `<div class="r${meu(j) ? ' meu' : ''}">${lado(j.a, j.pa, j.pb)}${lado(j.b, j.pb, j.pa)}</div>`).join('')}</div>`;
+}
 function telaTabela() {
   const c = D.classificacao, nome = id => esc(time(id)?.nome), regular = c.semana <= c.semanas;
   const confs = [...new Set(c.tabela.map(t => t.conf))].sort();
-  const tabelas = confs.map(conf => `<h2>${esc(conf)}</h2><div class="rola"><table><tr><th>Time</th><th>V-D</th><th>Projeção</th><th>Playoffs</th><th>Pts pró</th><th>Contra</th></tr>${c.tabela.filter(t => t.conf === conf).map((t, i) =>
-    `<tr><td>${i + 1}. ${nome(t.id)}</td><td>${t.v}-${t.d}${t.e ? '-' + t.e : ''}</td><td>${t.projv}-${t.projd}</td><td>${t.chance}%</td><td>${t.pf}</td><td>${t.pc}</td></tr>`).join('')}</table></div>`).join('');
+  const tabelas = confs.map(conf => `<section><h3>${esc(conf)}</h3><div class="rola"><table><tr><th>Time</th><th>V-D</th><th>Projeção</th><th>Playoffs</th><th>Pts pró</th><th>Contra</th></tr>${c.tabela.filter(t => t.conf === conf).map((t, i) =>
+    `<tr><td>${i + 1}. ${escudo(time(t.id))}${nome(t.id)}</td><td>${t.v}-${t.d}${t.e ? '-' + t.e : ''}</td><td>${t.projv}-${t.projd}</td><td>${t.chance}%</td><td>${t.pf}</td><td>${t.pc}</td></tr>`).join('')}</table></div></section>`).join('');
   let chave;
   if (c.playoffs.length) {
     chave = [...new Set(c.playoffs.map(j => j.semana))].map(s => `<h3>Semana ${s} dos playoffs</h3>${c.playoffs.filter(j => j.semana === s).map(j =>
@@ -247,11 +268,11 @@ function telaTabela() {
     const jogam = seeds.slice(folgas), pares = [];
     for (let i = 0; i < jogam.length / 2; i++) pares.push([jogam[i], jogam[jogam.length - 1 - i]]);
     const linha = t => `<div class="l"><span>${t.seed}º ${nome(t.id)}</span></div>`;
-    chave = `<small>Se a temporada regular acabasse hoje (classificam ${c.vagas}).</small>` +
+    chave = `<h3>Se a temporada regular acabasse hoje (classificam ${c.vagas})</h3>` +
       seeds.slice(0, folgas).map(t => `<div class="r">${linha(t)}<small>Folga na primeira rodada</small></div>`).join('') +
       pares.map(([a, b]) => `<div class="r">${linha(a)}${linha(b)}</div>`).join('');
   }
-  return `<small>${regular ? `Semana ${c.semana} de ${c.semanas}` : 'Temporada regular encerrada'}. Projeção e chance de playoffs são estimativas do site, simulando os jogos que faltam.</small>${tabelas}<h2>Playoffs</h2>${chave}`;
+  return `${telaRodada()}<h2>Classificação</h2><small>${regular ? `Semana ${c.semana} de ${c.semanas}` : 'Temporada regular encerrada'}. Projeção e chance de playoffs são estimativas do site, simulando os jogos que faltam.</small><div class="meias">${tabelas}</div><h2>Playoffs</h2><div class="chave">${chave}</div>`;
 }
 
 /* ---------- Simulador de troca ---------- */
@@ -270,7 +291,7 @@ function soma(lista) {
 const linkTroca = () => `${location.origin}${location.pathname}#troca=${troca.meu}.${troca.envio.join('-')}.${troca.outro}.${troca.recebo.join('-')}`;
 function veredito() {
   const dif = (soma(escolhidos(troca.outro, troca.recebo)).FP || 0) - (soma(escolhidos(troca.meu, troca.envio)).FP || 0);
-  return Math.abs(dif) < 3 ? '⚖️ Troca equilibrada' : `${dif > 0 ? '📈' : '📉'} ${time(troca.meu).nome} ${dif > 0 ? 'ganha' : 'perde'} ${Math.abs(dif).toFixed(1)} FP na soma das médias`;
+  return Math.abs(dif) < 3 ? 'Troca equilibrada' : `${time(troca.meu).nome} ${dif > 0 ? 'ganha' : 'perde'} ${Math.abs(dif).toFixed(1)} FP na soma das médias`;
 }
 const chips = (timeId, ids, lado) => time(timeId).elenco.map(j => `<button data-troca="${lado}" data-id="${j.id}" class="${ids.includes(j.id) ? 'on' : ''}">${esc(j.nome)} <small>${j.st[periodo]?.FP ?? '–'}</small></button>`).join(' ');
 function telaTroca() {
@@ -282,15 +303,15 @@ function telaTroca() {
     <h2>2. O que você oferece?</h2><select id="tmeu" aria-label="Seu time">${opcoes(troca.meu)}</select><div class="chips">${chips(troca.meu, troca.envio, 'envio')}</div>`;
   if (!troca.outro || !troca.recebo.length || !troca.envio.length) return h + '<div class="r">Escolha pelo menos um jogador de cada lado.</div>';
   const vem = escolhidos(troca.outro, troca.recebo), vai = escolhidos(troca.meu, troca.envio);
-  const cab = j => j ? `<div>${esc(j.nome)}${j.lesao ? ' 🚑' : ''}<br><small>${esc(j.pos)} · ${esc(j.nba)}</small></div>` : '<div>—</div>';
+  const cab = j => j ? `<div><b>${esc(j.nome)}</b>${machucado(j)}<br><small>${esc(j.pos)} · ${esc(j.nba)}</small></div>` : '<div>—</div>';
   const topo = `<div><b>Você recebe</b></div><div></div><div><b>Você envia</b></div>`;
   h += `<h2 id="resultado">3. A troca</h2><div class="r"><b>${esc(veredito())}</b></div>
     <div class="r cmp">${topo}<div>${vem.map(j => esc(j.nome)).join('<br>')}</div><small>Soma</small><div>${vai.map(j => esc(j.nome)).join('<br>')}</div>${linhas(soma(vem), soma(vai))}</div>
     <small>Na soma, as porcentagens são a média dos jogadores.</small><h2>Jogador a jogador</h2>`;
   for (let i = 0; i < Math.max(vem.length, vai.length); i++)
     h += `<div class="r cmp">${cab(vem[i])}<div></div>${cab(vai[i])}${linhas(vem[i]?.st[periodo] || {}, vai[i]?.st[periodo] || {})}</div>`;
-  h += `<button data-share="imagem">📤 Compartilhar imagem</button> <button data-share="link">🔗 Compartilhar link</button>`;
-  if (gm && gm.team_id === troca.meu) h += `<textarea id="nota" placeholder="Bilhete para o outro GM (opcional)" maxlength="500"></textarea><button data-propor>📨 Enviar como proposta</button>`;
+  h += `<button data-share="imagem">Compartilhar imagem</button> <button data-share="link">Compartilhar link</button>`;
+  if (gm && gm.team_id === troca.meu) h += `<textarea id="nota" placeholder="Bilhete para o outro GM (opcional)" maxlength="500"></textarea><button data-propor class="pri">Enviar como proposta</button>`;
   return h;
 }
 function desenhar() {
@@ -299,22 +320,22 @@ function desenhar() {
   const n = Math.max(vem.length, vai.length), c = document.createElement('canvas');
   c.width = 1080; c.height = 520 + n * 80 + stats.length * 70;
   const x = c.getContext('2d');
-  const txt = (t, px, py, tam = 34, cor = '#eeeeff', peso = 400, max = 480) => { x.font = `${peso} ${tam}px system-ui,sans-serif`; x.fillStyle = cor; x.textAlign = 'center'; x.fillText(t, px, py, max); };
-  x.fillStyle = '#10141c'; x.fillRect(0, 0, c.width, c.height);
-  txt('🏀 Antas NBA · Simulador de troca', 540, 80, 46, '#ff9f43', 700, 1020);
-  txt(PER[periodo], 540, 130, 30, '#9aa4b8');
-  txt(`${time(troca.meu).nome} recebe`, 270, 210, 36, '#ff9f43', 700);
-  txt(`${time(troca.outro).nome} recebe`, 810, 210, 36, '#ff9f43', 700);
+  const txt = (t, px, py, tam = 34, cor = '#141414', peso = 400, max = 480) => { x.font = `${peso} ${tam}px Archivo,system-ui,sans-serif`; x.fillStyle = cor; x.textAlign = 'center'; x.fillText(t, px, py, max); };
+  x.fillStyle = '#faf7ee'; x.fillRect(0, 0, c.width, c.height);
+  txt('Antas NBA · Simulador de troca', 540, 80, 46, '#141414', 700, 1020);
+  txt(PER[periodo], 540, 130, 30, '#63635f');
+  txt(`${time(troca.meu).nome} recebe`, 270, 210, 36, '#141414', 700);
+  txt(`${time(troca.outro).nome} recebe`, 810, 210, 36, '#141414', 700);
   vem.forEach((j, i) => txt(j.nome, 270, 280 + i * 80, 38));
   vai.forEach((j, i) => txt(j.nome, 810, 280 + i * 80, 38));
   let y = 300 + n * 80;
   stats.forEach(k => {
-    txt(ROT[k], 540, y, 28, '#9aa4b8');
-    for (const [p, q, px] of [[a, b, 200], [b, a, 880]]) txt(`${fmt(k, p[k])}  (${fmt(k, p.tot[k])})`, px, y, 34, melhor(k, p[k], q[k]) ? '#5be584' : '#eeeeff', 700);
+    txt(ROT[k], 540, y, 28, '#63635f');
+    for (const [p, q, px] of [[a, b, 200], [b, a, 880]]) txt(`${fmt(k, p[k])}  (${fmt(k, p.tot[k])})`, px, y, 34, melhor(k, p[k], q[k]) ? '#0b7a3e' : '#141414', 700);
     y += 70;
   });
-  txt('média (total)', 540, y, 26, '#9aa4b8');
-  x.font = '700 36px system-ui'; x.fillStyle = '#eeeeff'; x.fillText(veredito(), 540, y + 80, 1020);
+  txt('média (total)', 540, y, 26, '#63635f');
+  x.font = '700 36px Archivo,system-ui'; x.fillStyle = '#141414'; x.fillText(veredito(), 540, y + 80, 1020);
   const bytes = atob(c.toDataURL('image/png').split(',')[1]);
   return new File([Uint8Array.from(bytes, ch => ch.charCodeAt(0))], 'troca-antas.png', {type: 'image/png'});
 }
@@ -337,7 +358,7 @@ function abrirLink() {
 }
 
 /* ---------- Navegação e ações ---------- */
-const ABAS = {time: ['Vestiário', telaTime], tabela: ['📊 Tabela', telaTabela], troca: ['🧮 Simulador', telaTroca], caixa: ['📬 Caixa', telaCaixa], premios: ['🏆 Prêmios', telaPremios], pesquisa: ['🔎 Pesquisa', telaPesquisa], mercado: ['🔁 Mercado', telaMercado]};
+const ABAS = {time: ['Vestiário', telaTime], tabela: ['Tabela', telaTabela], troca: ['Simulador', telaTroca], caixa: ['Caixa', telaCaixa], premios: ['Prêmios', telaPremios], pesquisa: ['Pesquisa', telaPesquisa], mercado: ['Mercado', telaMercado]};
 let pedido = 0;
 async function mostrar() {
   const este = ++pedido;
@@ -347,6 +368,8 @@ async function mostrar() {
     return;
   }
   $('abas').innerHTML = Object.entries(ABAS).map(([k, [n]]) => `<button data-aba="${k}" class="${k === aba ? 'on' : ''}">${n}</button>`).join('') + (gm ? '<button data-sair>Sair</button>' : '');
+  const on = $('abas').querySelector('.on'); // no celular, traz a aba atual para a vista
+  if (on) $('abas').scrollLeft = on.offsetLeft - ($('abas').clientWidth - on.offsetWidth) / 2;
   const html = await ABAS[aba][1]();
   if (este === pedido) $('tela').innerHTML = html;
 }
@@ -363,7 +386,8 @@ async function acao(promessa) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.aba) { aba = d.aba; mostrar(); }
+  if (d.aba) { aba = d.aba; rodada = null; mostrar(); }
+  else if (d.rodada) { rodada = +d.rodada; const y = scrollY; mostrar().then(() => scrollTo(0, y)); }
   else if (d.cmp) {
     const id = +d.cmp;
     comparar = comparar.includes(id) ? comparar.filter(x => x !== id) : [...comparar.slice(-1), id];
