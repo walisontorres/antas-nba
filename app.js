@@ -31,15 +31,58 @@ const reacaoAgrado = (a, j) => {
   const estado = j?.lesao ? 'lesao' : j?.jb >= 2 ? 'banco' : j?.humor < 40 ? 'chateado' : 'ok';
   return sorteia(F.agrados[a.tipo][estado], a.id);
 };
-// camisa pendurada, com o nome nas costas, na cor da franquia
-function manto(nome, time) {
-  const cor = (time * 47) % 360, fim = nome.replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i, '').split(' ').pop().toUpperCase();
-  const ajuste = fim.length > 7 ? ' textLength="66" lengthAdjust="spacingAndGlyphs"' : '';
-  return `<svg class="manto" viewBox="0 0 100 124" aria-hidden="true">
-    <path d="M24 6 H38 Q50 24 62 6 H76 Q74 36 92 46 V118 H8 V46 Q26 36 24 6 Z" fill="hsl(${cor} 62% 38%)" stroke="#ffd36b" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M10 104 H90 M10 110 H90" stroke="#ffd36b" stroke-width="2.5"/>
-    <text x="50" y="57" text-anchor="middle" font-size="13" font-weight="800" fill="#fff"${ajuste}>${esc(fim)}</text>
-    <text x="50" y="94" text-anchor="middle" font-size="34" fill="#ffd36b">★</text></svg>`;
+// camisa principal (Icon) de cada franquia da NBA: [tecido, escrito no peito, cor das letras, cor do número, contorno, faixas]
+const UNIFORMES = {
+  hawks: ['#c8102e', 'ATLANTA', '#fff', '#fff', '#fdb927', '#fdb927'],
+  celtics: ['#007a33', 'BOSTON', '#fff', '#fff', '', '#fff'],
+  nets: ['#111', 'NETS', '#fff', '#fff', '', '#fff'],
+  hornets: ['#00788c', 'HORNETS', '#fff', '#fff', '#1d1160', '#1d1160'],
+  bulls: ['#ce1141', 'BULLS', '#111', '#111', '#fff', '#111'],
+  cavaliers: ['#6f263d', 'CLEVELAND', '#fff', '#fff', '#b9975b', '#b9975b'],
+  mavericks: ['#0053bc', 'DALLAS', '#fff', '#fff', '#00285e', '#00285e'],
+  nuggets: ['#0e2240', 'DENVER', '#fec524', '#fff', '#8b2131', '#fec524'],
+  pistons: ['#1d42ba', 'DETROIT', '#fff', '#fff', '#c8102e', '#c8102e'],
+  warriors: ['#1d428a', 'GOLDEN STATE', '#ffc72c', '#ffc72c', '', '#ffc72c'],
+  rockets: ['#c8102e', 'ROCKETS', '#ffc72c', '#ffc72c', '', '#ffc72c'],
+  pacers: ['#002d62', 'INDIANA', '#fdbb30', '#fdbb30', '', '#fdbb30'],
+  clippers: ['#0c2340', 'CLIPPERS', '#fff', '#fff', '#c8102e', '#c8102e'],
+  lakers: ['#fdb927', 'LAKERS', '#552583', '#552583', '#fff', '#552583'],
+  grizzlies: ['#12173f', 'MEMPHIS', '#fff', '#fff', '#5d76a9', '#5d76a9'],
+  heat: ['#111', 'MIAMI', '#fff', '#fff', '#98002e', '#98002e'],
+  bucks: ['#00471b', 'MILWAUKEE', '#eee1c6', '#eee1c6', '', '#eee1c6'],
+  timberwolves: ['#0c2340', 'MINNESOTA', '#fff', '#fff', '#236192', '#78be20'],
+  pelicans: ['#0c2340', 'NEW ORLEANS', '#fff', '#fff', '#b4975a', '#b4975a'],
+  knicks: ['#006bb6', 'NEW YORK', '#f58426', '#f58426', '#fff', '#f58426'],
+  thunder: ['#007ac1', 'THUNDER', '#fff', '#fff', '#ef3b24', '#ef3b24'],
+  magic: ['#0077c0', 'ORLANDO', '#fff', '#fff', '#111', '#111', 'riscas'],
+  '76ers': ['#006bb6', 'PHILA', '#fff', '#fff', '#ed174c', '#ed174c'],
+  suns: ['#1d1160', 'SUNS', '#fff', '#fff', '#e56020', '#e56020'],
+  blazers: ['#111', 'PORTLAND', '#fff', '#fff', '#e03a3e', '#e03a3e'],
+  kings: ['#111', 'SACRAMENTO', '#fff', '#fff', '#5a2d81', '#5a2d81'],
+  spurs: ['#111', 'SPURS', '#fff', '#fff', '#8a8d8f', '#c4ced4'],
+  raptors: ['#ce1141', 'RAPTORS', '#fff', '#fff', '#111', '#111'],
+  jazz: ['#4b2e83', 'UTAH', '#fff', '#fff', '#79a3dc', '#79a3dc'],
+  wizards: ['#e31837', 'WASHINGTON', '#fff', '#fff', '#002b5c', '#002b5c']
+};
+// time fora da NBA: cor própria e o nome dele no peito
+const uniforme = t => t.nome.toLowerCase().split(/\s+/).map(p => Object.hasOwn(UNIFORMES, p) && UNIFORMES[p]).find(Boolean)
+  || [`hsl(${(t.id * 47) % 360} 62% 38%)`, t.nome.trim().toUpperCase(), '#fff', '#fff', '', '#ffd36b'];
+// camisa aposentada, frente e costas, com o uniforme da franquia e o número do jogador
+function manto(nome, t, num) {
+  const [pano, peito, letra, cor, borda, faixa, riscas] = uniforme(t);
+  const fim = nome.replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i, '').split(' ').pop().toUpperCase();
+  const texto = (s, y, max, fill, larg) => {
+    const livre = larg / (s.length * .64), n = Math.min(max, Math.max(livre, 8.5)); // nome comprido: aperta as letras em vez de sumir
+    return `<text x="50" y="${y}" text-anchor="middle" font-size="${n.toFixed(1)}" fill="${fill}"${borda ? ` stroke="${borda}" stroke-width="${(n * .1).toFixed(1)}" paint-order="stroke" stroke-linejoin="round"` : ''}${livre < 8.5 ? ` textLength="${larg}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(s)}</text>`;
+  };
+  const lado = (gola, dentro) => `<svg class="manto" viewBox="0 0 100 124" aria-hidden="true">
+    <path d="M26 5 ${gola} L74 5 Q72 36 90 47 V119 H10 V47 Q28 36 26 5 Z" fill="${pano}" stroke="#fff5" stroke-width="2"/>
+    ${riscas ? `<path d="${[22, 29, 36, 43, 50, 57, 64, 71, 78].map(x => `M${x} 48 V119`).join(' ')}" stroke="#fff" stroke-width=".5" opacity=".55"/>` : ''}
+    <path d="M10 47 H15 V119 H10 Z M85 47 H90 V119 H85 Z" fill="${faixa}"/>
+    <path d="M37 5 ${gola.replace(/^L37 5 /, '')} M26 5 Q28 36 10 47 M74 5 Q72 36 90 47" fill="none" stroke="${faixa}" stroke-width="3"/>
+    ${dentro}</svg>`;
+  const n = num ?? '★';
+  return `<div class="par">${lado('L37 5 Q40 24 50 27 Q60 24 63 5', texto(peito, 55, 15, letra, 64) + texto(n, 97, 40, cor, 60))}${lado('L37 5 Q50 15 63 5', texto(fim, 40, 11, letra, 46) + texto(n, 94, 50, cor, 64))}</div>`;
 }
 const temp = a => `${a - 1}/${String(a).slice(2)}`;
 function recordes(lista) {
@@ -68,7 +111,7 @@ async function telaTime() {
   let html = `<select id="sel" aria-label="Time">${D.times.map((t, i) => `<option value="${i}" ${i == timeSel ? 'selected' : ''}>${i + 1}. ${esc(t.nome)} (${t.v}-${t.d}) · ${esc(t.gm)}</option>`).join('')}</select>
   <div class="r f">${escudo(t)}<div class="t"><b class="nome">${esc(t.nome)}</b><br><small>GM ${esc(t.gm)}</small></div></div>
   <div class="r">🏆 <b>Títulos</b><br>${h.titulos.length ? h.titulos.map(a => `<span class="selo">🏆 ${a - 1}/${String(a).slice(2)}</span>`).join(' ') : '<small>Ainda sem título.</small>'}</div>
-  <div class="r">👕 <b>Camisas aposentadas</b><div class="parede">${apos.map(a => `<figure>${manto(a.jogador, t.id)}<figcaption><b>${esc(a.jogador)}</b><br><small>${esc(a.detalhe)}</small></figcaption>${meu ? `<button data-tirar="${a.player_id}" aria-label="Retirar homenagem">✖</button>` : ''}</figure>`).join('')}</div>${apos.length ? '' : '<small>Nenhuma camisa aposentada.</small>'}
+  <div class="r">👕 <b>Camisas aposentadas</b><div class="parede">${apos.map(a => `<figure>${manto(a.jogador, t, h.idolos.find(j => j.id === a.player_id)?.num)}<figcaption><b>${esc(a.jogador)}</b><br><small>${esc(a.detalhe)}</small></figcaption>${meu ? `<button data-tirar="${a.player_id}" aria-label="Retirar homenagem">✖</button>` : ''}</figure>`).join('')}</div>${apos.length ? '' : '<small>Nenhuma camisa aposentada.</small>'}
   ${meu ? `<details data-d="apo" ${aberto.apo ? 'open' : ''}><summary>Escolher quem homenagear</summary>${h.idolos.filter(j => !jaTem(j.id)).map(j => `<div class="l"><span>${h.sugeridos.includes(j.id) ? '⭐ ' : ''}${esc(j.nome)}<br><small>${resumoIdolo(j)}</small></span><button data-aposentar="${j.id}">👕</button></div>`).join('') || (h.idolos.length ? 'Todos já homenageados. ' : 'Sem histórico ainda. ')}<small>⭐ sugestão do site</small></details>` : ''}</div>
   <div class="r">📈 <b>Recordes da franquia</b><details data-d="rec" ${aberto.rec !== false ? 'open' : ''}><summary>Ver tabela</summary>${recordes(h.idolos)}</details></div>
   <div class="r">Clima do vestiário${medidor(t.humor)}</div>

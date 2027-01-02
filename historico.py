@@ -3,7 +3,7 @@
 Rodado sozinho (python historico.py), lê as temporadas passadas e salva historico_passado.json.
 O atualizar.py junta esse arquivo com a temporada atual.
 """
-import hashlib, json
+import hashlib, json, urllib.request
 from pathlib import Path
 
 LIGA, ANO = 438866, 2027
@@ -48,7 +48,22 @@ def temporada(times, boxes, ano, encerrada):
     return saida
 
 
-def juntar(anos, times_atuais):
+def numeros_camisa():
+    """Número atual de cada jogador em atividade na NBA. Se a ESPN falhar, o site mostra uma estrela no lugar."""
+    numeros = {}
+    for time in range(1, 31):
+        try:
+            url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{time}/roster"
+            with urllib.request.urlopen(url, timeout=10) as resposta:
+                for a in json.load(resposta)["athletes"]:
+                    if a.get("jersey"):
+                        numeros[int(a["id"])] = str(a["jersey"])
+        except Exception as erro:
+            print(f"::warning::Números do time {time} não vieram: {type(erro).__name__} {erro}")
+    return numeros
+
+
+def juntar(anos, times_atuais, numeros=None):
     """Para cada time de hoje, soma tudo o que os GMs dele fizeram em todas as temporadas."""
     saida = {}
     for atual in times_atuais:
@@ -72,6 +87,8 @@ def juntar(anos, times_atuais):
                                    "elenco": [[x["nome"], round(x["pts"])] for x in elenco]})
         idolos = sorted(jogadores.values(), key=lambda j: (-j["pts"], -len(j["anos"])))  # todos: o GM pode homenagear quem quiser
         for j in idolos:
+            if numeros and j["id"] in numeros:
+                j["num"] = numeros[j["id"]]
             j["pts"], j["banco"] = round(j["pts"]), round(j["banco"])
             j["max"][0], j["temp"][0] = round(j["max"][0]), round(j["temp"][0])
         # sugestão do site: os três maiores que têm história de verdade com a franquia
