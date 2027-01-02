@@ -345,6 +345,18 @@ def agenda(liga):
             for i, jogos in liga.pro_schedule.items() if i in PRO_TEAM_MAP and jogos}
 
 
+def lesoes(liga, ids):
+    """Data de volta dos machucados. Só a ficha individual da ESPN traz isso; o elenco da liga não."""
+    if not ids:
+        return {}
+    saida = {}
+    for ficha in liga.espn_request.get_player_card(ids, liga.finalScoringPeriod)["players"]:
+        d = ficha["player"].get("injuryDetails") or {}
+        volta = d.get("expectedReturnDate")
+        saida[ficha["player"]["id"]] = {"volta": date(*volta) if volta else None, "acabou": bool(d.get("outForSeason"))}
+    return saida
+
+
 if __name__ == "__main__":
     from espn_api.basketball import League
     import historico, mensagens
@@ -369,8 +381,13 @@ if __name__ == "__main__":
 
     agora = datetime.now()  # mesmo relógio das datas da agenda
     extras = {p.playerId: {"proj": (p.stats.get(f"{ANO}_projected") or {}).get("applied_avg"),
-                           "volta": p.expected_return_date, "elegivel": p.eligibleSlots}
+                           "elegivel": p.eligibleSlots}
               for p in [p for t in liga.teams for p in t.roster] + agentes}
+    try:
+        for i, x in lesoes(liga, [j["id"] for t in times for j in t["elenco"] if j["lesao"]]).items():
+            extras[i].update(x)
+    except Exception as erro:  # sem a data de volta, a avaliação supõe um prazo
+        print("::warning::Datas de volta indisponíveis:", type(erro).__name__, erro)
     regras = avaliacao.preparar(times, livres, agenda(liga), avaliacao.registros(boxes), hoje, agora, extras)
 
     nomes = {t["id"]: t["nome"] for t in times}

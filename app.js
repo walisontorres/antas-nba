@@ -297,7 +297,7 @@ function parecer() {
     <small>5 é uma troca neutra. Para ${esc(time(troca.outro).nome)}, a nota é ${Avaliacao.num(s.nota)}${s.nota < 4.5 ? ': proposta difícil de ser aceita' : ''}.</small>
     ${lista('Contra', 'neg', r.contra)}${lista('A favor', 'win', r.favor)}</div>
     <div class="r"><b>Valor fantasy de cada um</b>${escolhidos(troca.outro, troca.recebo).concat(escolhidos(troca.meu, troca.envio)).map(raiox).join('')}
-    <small>Valor é a pontuação esperada por jogo do time da NBA: jogo perdido conta zero. Usa temporada, 30 e 15 dias, lesões, minutos, regularidade e calendário, e não muda com o período escolhido acima.</small></div>`;
+    <small>Valor é a pontuação esperada por jogo do time da NBA: jogo perdido conta zero. Usa temporada, 30 e 15 dias, lesões, minutos, regularidade e projeção da ESPN, e não muda com o período escolhido acima. Lesão sem data de volta: a conta supõe de 14 a 45 dias fora.</small></div>`;
 }
 const chips = (timeId, ids, lado) => time(timeId).elenco.map(j => `<button data-troca="${lado}" data-id="${j.id}" class="${ids.includes(j.id) ? 'on' : ''}">${esc(j.nome)} <small>${j.st[periodo]?.FP ?? '–'}</small></button>`).join(' ');
 function telaTroca() {

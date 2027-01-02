@@ -68,6 +68,12 @@ assert b[0]["av"]["risco"] and b[0]["av"]["v"] < 20 and "volta prevista para 10/
 r = avaliacao.avaliar([b[0]], [a[13]], a, regras)
 assert r["nota"] <= 6, r
 
+times, livres = liga()
+b = times[1]["elenco"]
+b[0]["lesao"] = "OUT"
+pronta(times, livres, {b[0]["id"]: {"acabou": True}})
+assert b[0]["av"]["v"] == 0 and "fora do resto da temporada" in motivos(b[0]), b[0]["av"]
+
 # 5) Python e JavaScript chegam à mesma nota e aos mesmos motivos
 sorte = random.Random(7)
 casos = []

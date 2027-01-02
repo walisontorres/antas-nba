@@ -6,7 +6,7 @@ então quem faz 30 pontos mas falta a cada três jogos vale perto de 20.
 preparar() roda no atualizar.py e grava v e os motivos em dados.json. avaliar() junta tudo para uma troca;
 avaliacao.js faz a mesma conta no site, e testes/teste_avaliacao.py confere que os dois dão o mesmo resultado.
 """
-from datetime import timedelta
+from datetime import date, timedelta
 from math import floor
 from statistics import mean, median, pstdev
 
@@ -93,11 +93,11 @@ def jogador(j, ctx):
         futuros = ctx["futuros"].get(j["nba"], [])
         volta = j.get("volta")
         sem_data = 3 if j["lesao"] == "DAY_TO_DAY" else 45 if p30 and not j30 else 14
-        retorno = volta or ctx["agora"].date() + timedelta(days=sem_data)
+        retorno = date.max if j.get("acabou") else volta or ctx["agora"].date() + timedelta(days=sem_data)
         dias_fora = max(0, (retorno - ctx["agora"].date()).days)
         perdera = sum(d.date() < retorno for d in futuros) / len(futuros) if futuros else 0
         disp *= 1 - perdera
-        quando = f"volta prevista para {volta:%d/%m}" if volta else "sem data de volta informada"
+        quando = "fora do resto da temporada" if j.get("acabou") else f"volta prevista para {volta:%d/%m}" if volta else "sem data de volta informada"
         diz(-1, fp * max(perdera, 0.1), f"está machucado, {quando}")
     v = fp * disp
 
@@ -123,7 +123,7 @@ def jogador(j, ctx):
         if oscila >= 1.25:
             v *= 0.95
             diz(-1, fp * 0.05, f"é imprevisível: em noite ruim faz {faixa[0]}, em noite boa faz {faixa[1]}")
-        elif oscila <= 0.75:
+        elif oscila <= 0.65:
             v *= 1.03
             diz(1, fp * 0.05, f"é regular: costuma ficar entre {faixa[0]} e {faixa[1]} pontos fantasy")
 
@@ -133,7 +133,7 @@ def jogador(j, ctx):
 
     # calendário das próximas duas semanas
     prox = ctx["proximos"].get(j["nba"])
-    if prox is not None and dias_fora < 7 and abs(prox - ctx["prox_medio"]) >= 1:
+    if prox is not None and dias_fora < 7 and abs(prox - ctx["prox_medio"]) >= 2:
         mais = prox > ctx["prox_medio"]
         diz(1 if mais else -1, fp * 0.06, f"tem {'calendário cheio' if mais else 'calendário fraco'}: {prox} jogos nos próximos 14 dias")
 
@@ -145,7 +145,7 @@ def jogador(j, ctx):
 def preparar(times, livres, agenda, registros_, hoje, agora, extras):
     """Põe j["pres"], j["av"] e os jogos perdidos de cada período em todo mundo; devolve o que a troca precisa saber.
 
-    agenda = {time da NBA: {dia da temporada: data do jogo}}; extras = {id: {"proj", "volta", "elegivel"}}.
+    agenda = {time da NBA: {dia da temporada: data do jogo}}; extras = {id: {"proj", "volta", "acabou", "elegivel"}}.
     """
     elencos = [j for t in times for j in t["elenco"]]
     ctx = {"agora": agora, "registros": registros_,
@@ -159,7 +159,7 @@ def preparar(times, livres, agenda, registros_, hoje, agora, extras):
         for nome, (_, perdeu) in j["pres"].items():
             if nome in j["st"]:
                 j["st"][nome]["JP"] = perdeu
-        j["av"] = jogador({**j, "proj": x.get("proj"), "volta": x.get("volta")}, ctx)
+        j["av"] = jogador({**j, "proj": x.get("proj"), "volta": x.get("volta"), "acabou": x.get("acabou")}, ctx)
     for j in elencos:
         j["eleg"] = [s for s in x if s not in RESERVA] if (x := extras.get(j["id"], {}).get("elegivel")) else [j["pos"]]
 
