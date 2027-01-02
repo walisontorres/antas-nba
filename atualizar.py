@@ -4,6 +4,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from statistics import mean, median, pstdev
 
+import avaliacao
+
 LIGA, ANO = 438866, 2027
 
 
@@ -350,6 +352,26 @@ def classificacao(times, semanas, vagas, atual, vezes=4000):
             "playoffs": sorted(chave, key=lambda j: j["semana"])}
 
 
+def agenda(liga):
+    """{time da NBA: {dia da temporada: data do jogo}}, até o fim da temporada do fantasy."""
+    from espn_api.basketball.constant import PRO_TEAM_MAP
+    return {PRO_TEAM_MAP[i]: {int(n): datetime.fromtimestamp(g[0]["date"] / 1000) for n, g in jogos.items()
+                              if g and int(n) <= liga.finalScoringPeriod}
+            for i, jogos in liga.pro_schedule.items() if i in PRO_TEAM_MAP and jogos}
+
+
+def lesoes(liga, ids):
+    """Data de volta dos machucados. Só a ficha individual da ESPN traz isso; o elenco da liga não."""
+    if not ids:
+        return {}
+    saida = {}
+    for ficha in liga.espn_request.get_player_card(ids, liga.finalScoringPeriod)["players"]:
+        d = ficha["player"].get("injuryDetails") or {}
+        volta = d.get("expectedReturnDate")
+        saida[ficha["player"]["id"]] = {"volta": date(*volta) if volta else None, "acabou": bool(d.get("outForSeason"))}
+    return saida
+
+
 if __name__ == "__main__":
     from espn_api.basketball import League
     import historico, mensagens
@@ -372,10 +394,21 @@ if __name__ == "__main__":
         if j["id"] in ult_jog:
             j["st"]["ult"] = ult_jog[j["id"]]
 
+    agora = datetime.now()  # mesmo relógio das datas da agenda
+    extras = {p.playerId: {"proj": (p.stats.get(f"{ANO}_projected") or {}).get("applied_avg"),
+                           "elegivel": p.eligibleSlots}
+              for p in [p for t in liga.teams for p in t.roster] + agentes}
+    try:
+        for i, x in lesoes(liga, [j["id"] for t in times for j in t["elenco"] if j["lesao"]]).items():
+            extras[i].update(x)
+    except Exception as erro:  # sem a data de volta, a avaliação supõe um prazo
+        print("::warning::Datas de volta indisponíveis:", type(erro).__name__, erro)
+    regras = avaliacao.preparar(times, livres, agenda(liga), avaliacao.registros(boxes), hoje, agora, extras)
+
     nomes = {t["id"]: t["nome"] for t in times}
     dados = {"liga": liga.settings.name,
              "atualizado": datetime.now(timezone.utc).isoformat(),
-             "times": times, "livres": livres,
+             "times": times, "livres": livres, "regras": regras,
              "premios": premios(boxes, anterior, nomes),
              "rodadas": confrontos(liga.teams, liga.currentMatchupPeriod, liga.box_scores()),
              "classificacao": classificacao(liga.teams, liga.settings.reg_season_count,
@@ -401,7 +434,7 @@ if __name__ == "__main__":
     for t in dados["times"]:
         del t["recados"]  # os recados são privados: ficam só no banco de dados
     Path("site").mkdir(exist_ok=True)
-    for arquivo in ("index.html", "estilo.css", "app.js", "config.js", "frases.json"):
+    for arquivo in ("index.html", "estilo.css", "app.js", "avaliacao.js", "config.js", "frases.json"):
         shutil.copy(arquivo, f"site/{arquivo}")
     anos = json.loads(historico.ARQUIVO.read_text(encoding="utf-8")) if historico.ARQUIVO.exists() else {}
     anos[str(ANO)] = historico.temporada(liga.teams, [j for d in sorted(boxes) for j in boxes[d]], ANO, False)

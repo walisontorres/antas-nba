@@ -133,7 +133,7 @@ async function telaTime() {
   }
   html += `<h2>Última rodada</h2>${t.ultima.map(j => `<div class="l${j.valeu ? '' : ' fora'}"><span>${esc(j.nome)} <small>${esc(j.slot)}${j.valeu ? '' : ' · não contou'}</small></span><b>${j.pts}</b></div>`).join('') || 'Sem jogos encerrados.'}</div>
   <div><h2>Elenco</h2><small>Valeu e banco são os pontos dos últimos 14 dias.</small><div class="linhas">
-  ${t.elenco.map(j => `<div class="r f">${camisa(j.nome, j.humor)}<div class="t"><b>${esc(j.nome)}</b>${cap?.player_id === j.id ? ' <span class="tag">Capitão</span>' : ''}${machucado(j)}<br><small>${esc(j.pos)} · ${esc(j.nba)} · total ${j.st.ano?.tot.FP ?? '–'}${j.pick ? ` · draft ${j.pick}º` : ''}<br>valeu ${j.valeu} · banco ${j.banco}</small>${medidor(j.humor)}<small class="m">${(j.motivos || []).map(([t, v]) => `<span class="${v > 0 ? 'win' : 'neg'}">${v > 0 ? '+' : '−'} ${esc(t)}</span>`).join('')}</small></div><div class="num">${j.media}<small>média</small></div></div>`).join('')}</div></div></div>
+  ${t.elenco.map(j => `<div class="r f">${camisa(j.nome, j.humor)}<div class="t"><b>${esc(j.nome)}</b>${cap?.player_id === j.id ? ' <span class="tag">Capitão</span>' : ''}${machucado(j)}<br><small>${esc(j.pos)} · ${esc(j.nba)} · total ${j.st.ano?.tot.FP ?? '–'}${j.pick ? ` · draft ${j.pick}º` : ''}<br>${j.pres?.ano ? presenca(j) + '<br>' : ''}valeu ${j.valeu} · banco ${j.banco}</small>${medidor(j.humor)}<small class="m">${(j.motivos || []).map(([t, v]) => `<span class="${v > 0 ? 'win' : 'neg'}">${v > 0 ? '+' : '−'} ${esc(t)}</span>`).join('')}</small></div><div class="num">${j.media}<small>média</small></div></div>`).join('')}</div></div></div>
   <details data-d="rec" ${aberto.rec !== false ? 'open' : ''}><summary><h2 style="display:inline">Recordes da franquia</h2></summary><div class="recs">${recordes(h.idolos)}</div></details>`;
   if (h.temporadas.length) html += `<details data-d="hist" ${aberto.hist ? 'open' : ''}><summary><h2 style="display:inline">História da franquia</h2></summary>${h.temporadas.map(s => `<div class="r"><b>${s.ano - 1}/${String(s.ano).slice(2)}</b> · ${esc(s.nome)} <small>${s.pos ? s.pos + 'º lugar' : ''}</small><br><small>${s.elenco.map(([n, p]) => `${esc(n)}${p ? ` (${p})` : ''}`).join(' · ')}</small></div>`).join('')}</details>`;
   return html;
@@ -145,10 +145,17 @@ const telaPremios = () => `<h2>Prêmios do último confronto</h2><div class="pre
 
 /* ---------- Pesquisa e comparação ---------- */
 const PER = {ult: 'Último jogo', d7: '7 dias', d15: '15 dias', d30: '30 dias', ano: 'Temporada'};
-const ROT = {FP: 'Fantasy', J: 'Jogos', MIN: 'Minutos', PTS: 'Pontos', REB: 'Rebotes', AST: 'Assist.', STL: 'Roubos', BLK: 'Tocos', TO: 'Erros', '3PM': 'Bolas de 3', 'FG%': '% arremesso', 'FT%': '% lance livre'};
+const ROT = {FP: 'Fantasy', J: 'Jogos', JP: 'Jogos perdidos', MIN: 'Minutos', PTS: 'Pontos', REB: 'Rebotes', AST: 'Assist.', STL: 'Roubos', BLK: 'Tocos', TO: 'Erros', '3PM': 'Bolas de 3', 'FG%': '% arremesso', 'FT%': '% lance livre'};
 const fmt = (k, v) => v == null ? '–' : k.includes('%') ? (v * 100).toFixed(1) + '%' : Math.round(v * 10) / 10;
-const temTotal = k => k !== 'J' && !k.includes('%');
-const melhor = (k, p, q) => p != null && q != null && p !== q && (k === 'TO' ? p < q : p > q) ? 'win' : '';
+const temTotal = k => k !== 'J' && k !== 'JP' && !k.includes('%');
+const melhor = (k, p, q) => p != null && q != null && p !== q && (k === 'TO' || k === 'JP' ? p < q : p > q) ? 'win' : '';
+// jogos que o atleta fez e perdeu; sem o período, mostra a temporada
+function presenca(j, per = 'ano') {
+  const [jogou, perdeu] = j.pres?.[per] || j.pres?.ano || [];
+  if (jogou == null) return '';
+  const total = jogou + perdeu, taxa = total ? perdeu / total : 0;
+  return `<span class="${taxa >= .2 ? 'neg' : ''}">jogou ${jogou} · perdeu ${perdeu}${perdeu ? ` (${Math.round(taxa * 100)}%)` : ''}</span>`;
+}
 function linhas(x, y) {
   return Object.keys(ROT).map(k => {
     const cel = (a, b) => `<div><span class="${melhor(k, a[k], b[k])}">${fmt(k, a[k])}</span>${temTotal(k) ? `<br><small class="${melhor(k, a.tot?.[k], b.tot?.[k])}">total ${fmt(k, a.tot?.[k])}</small>` : ''}</div>`;
@@ -169,7 +176,7 @@ function lista() {
   return jogadores().filter(j => `${j.nome} ${j.pos} ${j.nba} ${j.dono}`.toLowerCase().includes(q))
     .sort((a, b) => v(b) - v(a)).slice(0, 60).map(j => {
       const s = j.st[periodo] || {};
-      return `<div class="r f">${camisa(j.nome, j.humor)}<div class="t"><b>${esc(j.nome)}</b>${machucado(j)}<br><small>${esc(j.pos)} · ${esc(j.nba)} · ${esc(j.dono)}<br>${['PTS', 'REB', 'AST', 'STL', 'BLK'].map(k => `${fmt(k, s[k])} ${k} (${fmt(k, s.tot?.[k])})`).join(' · ')}</small></div><div class="num">${fmt('FP', s.FP)}<small>total ${fmt('FP', s.tot?.FP)}</small></div>
+      return `<div class="r f">${camisa(j.nome, j.humor)}<div class="t"><b>${esc(j.nome)}</b>${machucado(j)}<br><small>${esc(j.pos)} · ${esc(j.nba)} · ${esc(j.dono)}<br>${['PTS', 'REB', 'AST', 'STL', 'BLK'].map(k => `${fmt(k, s[k])} ${k} (${fmt(k, s.tot?.[k])})`).join(' · ')}<br>${presenca(j, periodo)}</small></div><div class="num">${fmt('FP', s.FP)}<small>total ${fmt('FP', s.tot?.FP)}</small></div>
       <button data-cmp="${j.id}" class="${comparar.includes(j.id) ? 'on' : ''}" aria-pressed="${comparar.includes(j.id)}">Comparar</button></div>`;
     }).join('') || 'Ninguém encontrado.';
 }
@@ -289,9 +296,29 @@ function soma(lista) {
   return r;
 }
 const linkTroca = () => `${location.origin}${location.pathname}#troca=${troca.meu}.${troca.envio.join('-')}.${troca.outro}.${troca.recebo.join('-')}`;
+// avaliação para um dos lados: 'meu' (quem monta a troca) ou 'outro'
+function avaliacao(lado = 'meu') {
+  if (!D.regras) return null; // dados publicados antes da avaliação nova
+  const meu = lado === 'meu', envio = escolhidos(troca.meu, troca.envio), recebo = escolhidos(troca.outro, troca.recebo);
+  return Avaliacao.avaliar(meu ? recebo : envio, meu ? envio : recebo, time(troca[lado]).elenco, D.regras);
+}
 function veredito() {
-  const dif = (soma(escolhidos(troca.outro, troca.recebo)).FP || 0) - (soma(escolhidos(troca.meu, troca.envio)).FP || 0);
-  return Math.abs(dif) < 3 ? 'Troca equilibrada' : `${time(troca.meu).nome} ${dif > 0 ? 'ganha' : 'perde'} ${Math.abs(dif).toFixed(1)} FP na soma das médias`;
+  const r = avaliacao();
+  return r ? `${time(troca.meu).nome}: nota ${Avaliacao.num(r.nota)} de 10. ${r.titulo}` : 'A avaliação sai na próxima atualização do site.';
+}
+function parecer() {
+  const r = avaliacao(), s = avaliacao('outro');
+  if (!r) return `<div class="r">${esc(veredito())}</div>`;
+  const lista = (titulo, classe, l) => l.length ? `<h3 class="${classe}">${titulo}</h3>${l.map(t => `<div class="l"><span>${esc(t)}</span></div>`).join('')}` : '';
+  const raiox = j => {
+    const a = j.av;
+    return `<div class="l"><span>${esc(j.nome)}<br><small>${presenca(j)}${a.faixa ? ` · costuma fazer de ${a.faixa[0]} a ${a.faixa[1]}` : ''}${a.prox != null ? ` · ${a.prox} jogos em 14 dias` : ''}</small></span><div class="num">${Avaliacao.num(a.v)}<small>${Avaliacao.num(a.fp)} quando joga</small></div></div>`;
+  };
+  return `<div class="r"><b class="nome">${esc(r.titulo)}</b><br>Nota ${Avaliacao.num(r.nota)} de 10 para ${esc(time(troca.meu).nome)}<div class="bar"><i class="${r.nota >= 5.5 ? 'alto' : r.nota < 4.5 ? 'baixo' : ''}" style="width:${r.nota * 10}%"></i></div>
+    <small>5 é uma troca neutra. Para ${esc(time(troca.outro).nome)}, a nota é ${Avaliacao.num(s.nota)}${s.nota < 4.5 ? ': proposta difícil de ser aceita' : ''}.</small>
+    ${lista('Contra', 'neg', r.contra)}${lista('A favor', 'win', r.favor)}</div>
+    <div class="r"><b>Valor fantasy de cada um</b>${escolhidos(troca.outro, troca.recebo).concat(escolhidos(troca.meu, troca.envio)).map(raiox).join('')}
+    <small>Valor é a pontuação esperada por jogo do time da NBA: jogo perdido conta zero. Usa temporada, 30 e 15 dias, lesões, minutos, regularidade e projeção da ESPN, e não muda com o período escolhido acima. Lesão sem data de volta: a conta supõe de 14 a 45 dias fora.</small></div>`;
 }
 const chips = (timeId, ids, lado) => time(timeId).elenco.map(j => `<button data-troca="${lado}" data-id="${j.id}" class="${ids.includes(j.id) ? 'on' : ''}">${esc(j.nome)} <small>${j.st[periodo]?.FP ?? '–'}</small></button>`).join(' ');
 function telaTroca() {
@@ -305,7 +332,7 @@ function telaTroca() {
   const vem = escolhidos(troca.outro, troca.recebo), vai = escolhidos(troca.meu, troca.envio);
   const cab = j => j ? `<div><b>${esc(j.nome)}</b>${machucado(j)}<br><small>${esc(j.pos)} · ${esc(j.nba)}</small></div>` : '<div>—</div>';
   const topo = `<div><b>Você recebe</b></div><div></div><div><b>Você envia</b></div>`;
-  h += `<h2 id="resultado">3. A troca</h2><div class="r"><b>${esc(veredito())}</b></div>
+  h += `<h2 id="resultado">3. A troca</h2>${parecer()}
     <div class="r cmp">${topo}<div>${vem.map(j => esc(j.nome)).join('<br>')}</div><small>Soma</small><div>${vai.map(j => esc(j.nome)).join('<br>')}</div>${linhas(soma(vem), soma(vai))}</div>
     <small>Na soma, as porcentagens são a média dos jogadores.</small><h2>Jogador a jogador</h2>`;
   for (let i = 0; i < Math.max(vem.length, vai.length); i++)
