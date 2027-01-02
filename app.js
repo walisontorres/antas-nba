@@ -11,7 +11,7 @@ const cofre = {
 };
 const db = C.url && C.chave && window.supabase ? window.supabase.createClient(C.url, C.chave, {auth: {storage: cofre}}) : null;
 const aberto = {};
-let D, F, H = {}, gm = null, aba = 'time', timeSel = 0, periodo = 'ano', busca = '', comparar = [], msgs = [], ordem = 'media', propostas = [];
+let D, F, H = {}, gm = null, aba = 'time', timeSel = 0, periodo = 'ano', busca = '', comparar = [], msgs = [], ordem = 'media', propostas = [], rodada = null;
 const troca = {meu: null, outro: null, envio: [], recebo: []};
 
 const time = id => D.times.find(t => t.id === id);
@@ -235,10 +235,21 @@ async function telaMercado() {
 }
 
 /* ---------- Classificação ---------- */
+// confrontos da rodada, com botões para ir e voltar; ao entrar na aba, abre na atual
+function telaRodada() {
+  const todas = Object.keys(D.rodadas || {}).map(Number), {semana: atual, semanas} = D.classificacao;
+  if (!todas.length) return '';
+  const n = todas.includes(rodada) ? rodada : todas.includes(atual) ? atual : todas.at(-1), i = todas.indexOf(n);
+  const meu = j => j.a === gm?.team_id || j.b === gm?.team_id;
+  const lado = (id, pts, outro) => `<div class="lado${n <= atual && pts < outro ? ' atras' : ''}">${escudo(time(id))}<span>${esc(time(id)?.nome)}</span><b>${n > atual ? '–' : pts.toFixed(1)}</b></div>`;
+  const passo = (alvo, rotulo, seta) => `<button data-rodada="${alvo ?? ''}" aria-label="${rotulo}" ${alvo == null ? 'disabled' : ''}>${seta}</button>`;
+  return `<div class="rodada">${passo(todas[i - 1], 'Rodada anterior', '‹')}<div><h2>${n > semanas ? `Playoffs, semana ${n - semanas}` : `Rodada ${n}`}</h2><small>${n === atual ? 'Acontecendo agora' : n < atual ? 'Encerrada' : 'Ainda não começou'}</small></div>${passo(todas[i + 1], 'Próxima rodada', '›')}${n !== atual && todas.includes(atual) ? `<button data-rodada="${atual}" class="atual">Rodada atual</button>` : ''}</div>
+  <div class="jogos">${[...D.rodadas[n]].sort((x, y) => meu(y) - meu(x)).map(j => `<div class="r${meu(j) ? ' meu' : ''}">${lado(j.a, j.pa, j.pb)}${lado(j.b, j.pb, j.pa)}</div>`).join('')}</div>`;
+}
 function telaTabela() {
   const c = D.classificacao, nome = id => esc(time(id)?.nome), regular = c.semana <= c.semanas;
   const confs = [...new Set(c.tabela.map(t => t.conf))].sort();
-  const tabelas = confs.map(conf => `<section><h2>${esc(conf)}</h2><div class="rola"><table><tr><th>Time</th><th>V-D</th><th>Projeção</th><th>Playoffs</th><th>Pts pró</th><th>Contra</th></tr>${c.tabela.filter(t => t.conf === conf).map((t, i) =>
+  const tabelas = confs.map(conf => `<section><h3>${esc(conf)}</h3><div class="rola"><table><tr><th>Time</th><th>V-D</th><th>Projeção</th><th>Playoffs</th><th>Pts pró</th><th>Contra</th></tr>${c.tabela.filter(t => t.conf === conf).map((t, i) =>
     `<tr><td>${i + 1}. ${escudo(time(t.id))}${nome(t.id)}</td><td>${t.v}-${t.d}${t.e ? '-' + t.e : ''}</td><td>${t.projv}-${t.projd}</td><td>${t.chance}%</td><td>${t.pf}</td><td>${t.pc}</td></tr>`).join('')}</table></div></section>`).join('');
   let chave;
   if (c.playoffs.length) {
@@ -254,7 +265,7 @@ function telaTabela() {
       seeds.slice(0, folgas).map(t => `<div class="r">${linha(t)}<small>Folga na primeira rodada</small></div>`).join('') +
       pares.map(([a, b]) => `<div class="r">${linha(a)}${linha(b)}</div>`).join('');
   }
-  return `<small>${regular ? `Semana ${c.semana} de ${c.semanas}` : 'Temporada regular encerrada'}. Projeção e chance de playoffs são estimativas do site, simulando os jogos que faltam.</small><div class="meias">${tabelas}</div><h2>Playoffs</h2><div class="chave">${chave}</div>`;
+  return `${telaRodada()}<h2>Classificação</h2><small>${regular ? `Semana ${c.semana} de ${c.semanas}` : 'Temporada regular encerrada'}. Projeção e chance de playoffs são estimativas do site, simulando os jogos que faltam.</small><div class="meias">${tabelas}</div><h2>Playoffs</h2><div class="chave">${chave}</div>`;
 }
 
 /* ---------- Simulador de troca ---------- */
@@ -303,7 +314,7 @@ function desenhar() {
   c.width = 1080; c.height = 520 + n * 80 + stats.length * 70;
   const x = c.getContext('2d');
   const txt = (t, px, py, tam = 34, cor = '#141414', peso = 400, max = 480) => { x.font = `${peso} ${tam}px Archivo,system-ui,sans-serif`; x.fillStyle = cor; x.textAlign = 'center'; x.fillText(t, px, py, max); };
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#faf7ee'; x.fillRect(0, 0, c.width, c.height);
   txt('Antas NBA · Simulador de troca', 540, 80, 46, '#141414', 700, 1020);
   txt(PER[periodo], 540, 130, 30, '#63635f');
   txt(`${time(troca.meu).nome} recebe`, 270, 210, 36, '#141414', 700);
@@ -368,7 +379,8 @@ async function acao(promessa) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.aba) { aba = d.aba; mostrar(); }
+  if (d.aba) { aba = d.aba; rodada = null; mostrar(); }
+  else if (d.rodada) { rodada = +d.rodada; const y = scrollY; mostrar().then(() => scrollTo(0, y)); }
   else if (d.cmp) {
     const id = +d.cmp;
     comparar = comparar.includes(id) ? comparar.filter(x => x !== id) : [...comparar.slice(-1), id];
