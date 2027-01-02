@@ -389,6 +389,6 @@ if __name__ == "__main__":
         shutil.copy(arquivo, f"site/{arquivo}")
     anos = json.loads(historico.ARQUIVO.read_text(encoding="utf-8")) if historico.ARQUIVO.exists() else {}
     anos[str(ANO)] = historico.temporada(liga.teams, [j for d in sorted(boxes) for j in boxes[d]], ANO, False)
-    Path("site/historia.json").write_text(json.dumps(historico.juntar(anos, liga.teams), ensure_ascii=False), encoding="utf-8")
+    Path("site/historia.json").write_text(json.dumps(historico.juntar(anos, liga.teams, historico.numeros_camisa()), ensure_ascii=False), encoding="utf-8")
     Path("site/dados.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
     print(len(dados["times"]), "times atualizados")
