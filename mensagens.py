@@ -206,7 +206,7 @@ def enviar_emails(gms, dados, tabela):
             nome = times.get(g["team_id"], {}).get("nome", "Seu time")
             if tabela == "propostas":
                 envios = [(f"🔁 {nome}: proposta de troca de {times.get(x['de'], {}).get('nome', 'outro GM')}",
-                           *email_troca.montar(x, times, site), [x["id"]]) for x in minhas]
+                           *email_troca.montar(x, times, site, dados.get("regras")), [x["id"]]) for x in minhas]
             else:
                 corpo = "\n\n".join(f"{m['emoji']} {m['jogador']}: {m['texto']}" for m in minhas)
                 envios = [(f"🏀 {nome}: recado no vestiário", f"{corpo}\n\nResponda no site: {site}", None,

@@ -1,9 +1,11 @@
 """Monta o e-mail de uma proposta de troca: comparação de stats e avaliação do sistema."""
 from html import escape
 
+import avaliacao
+
 PERIODOS = [("ano", "Temporada"), ("d30", "Últimos 30 dias"), ("d15", "Últimos 15 dias"),
             ("d7", "Últimos 7 dias"), ("ult", "Último jogo")]
-STATS = [("FP", "Fantasy"), ("J", "Jogos"), ("MIN", "Minutos"), ("PTS", "Pontos"), ("REB", "Rebotes"),
+STATS = [("FP", "Fantasy"), ("J", "Jogos"), ("JP", "Jogos perdidos"), ("MIN", "Minutos"), ("PTS", "Pontos"), ("REB", "Rebotes"),
          ("AST", "Assistências"), ("STL", "Roubos"), ("BLK", "Tocos"), ("TO", "Erros"),
          ("3PM", "Bolas de 3"), ("FG%", "% arremesso"), ("FT%", "% lance livre")]
 
@@ -22,7 +24,7 @@ def soma(jogadores, periodo):
         if v:
             media[k] = sum(v) / len(v) if "%" in k else sum(v)
         t = [j["st"][periodo]["tot"][k] for j in jogadores if k in j["st"].get(periodo, {}).get("tot", {})]
-        if t and "%" not in k and k != "J":
+        if t and "%" not in k and k not in ("J", "JP"):
             total[k] = sum(t)
     return media, total
 
@@ -33,48 +35,8 @@ def numero(k, v):
     return f"{v * 100:.1f}%" if "%" in k else f"{round(v, 1):g}"
 
 
-def avaliar(vem, vai):
-    """Parecer do ponto de vista de quem recebe a proposta."""
-    pesos = [("ano", 0.5), ("d30", 0.3), ("d15", 0.2)]
-    def valor(lista):
-        total = 0
-        for j in lista:
-            partes = [(j["st"][p]["FP"], w) for p, w in pesos if p in j["st"]]
-            total += sum(v * w for v, w in partes) / sum(w for _, w in partes) if partes else j["media"]
-        return total
-    ganho, perda = valor(vem), valor(vai)
-    saldo = (ganho - perda) / max(perda, ganho, 1)
-    titulo = ("✅ Vale a pena" if saldo >= 0.08 else "❌ Não compensa" if saldo <= -0.08 else
-              "⚖️ Troca equilibrada: depende do que o seu time precisa")
-    pontos = [f"Valor ponderado (temporada, 30 e 15 dias): você recebe {ganho:.1f} FP e entrega {perda:.1f} FP."]
-    melhor = max(vem + vai, key=lambda j: valor([j]))
-    pontos.append(f"O melhor jogador da troca é {melhor['nome']}, que {'vem para você' if melhor in vem else 'sai do seu time'}.")
-    a, b = soma(vem, "ano")[0], soma(vai, "ano")[0]
-    rotulos = dict(STATS)
-    sobe = [rotulos[k].lower() for k in ("PTS", "REB", "AST", "STL", "BLK", "3PM") if a.get(k, 0) > b.get(k, 0)]
-    cai = [rotulos[k].lower() for k in ("PTS", "REB", "AST", "STL", "BLK", "3PM") if a.get(k, 0) < b.get(k, 0)]
-    if sobe:
-        pontos.append("Você melhora em: " + ", ".join(sobe) + ".")
-    if cai:
-        pontos.append("Você piora em: " + ", ".join(cai) + ".")
-    for lista, lado in ((vem, "vem"), (vai, "sai")):
-        for j in lista:
-            if j["lesao"]:
-                pontos.append(f"Atenção: {j['nome']}, que {lado}, está no departamento médico.")
-            elif j["media"] and j["ult15"]:
-                if j["ult15"] >= j["media"] * 1.15:
-                    pontos.append(f"{j['nome']} ({lado}) está em alta nos últimos 15 dias.")
-                elif j["ult15"] <= j["media"] * 0.85:
-                    pontos.append(f"{j['nome']} ({lado}) está em queda nos últimos 15 dias.")
-    if len(vem) < len(vai):
-        pontos.append("Você fica com menos jogadores e abre vaga para buscar alguém entre os livres.")
-    elif len(vem) > len(vai):
-        pontos.append("Você recebe mais jogadores do que envia: vai precisar abrir vaga no elenco.")
-    return titulo, pontos
-
-
-def montar(proposta, times, site):
-    """Devolve (texto simples, html)."""
+def montar(proposta, times, site, regras):
+    """Devolve (texto simples, html), do ponto de vista de quem recebe a proposta."""
     de, para = times.get(proposta["de"]), times.get(proposta["para"])
     nome_de = de["nome"] if de else "outro GM"
     base = [f"🔁 Proposta de {nome_de}", f"Você recebe: {proposta['oferece']}", f"Você envia: {proposta['pede']}"]
@@ -90,10 +52,14 @@ def montar(proposta, times, site):
     if not (vem and vai):  # proposta escrita à mão ou elenco já mudou
         return "\n".join(base + [f"Responda no site: {site}"]), html + f'<p><a href="{e(site)}">Responder no site</a></p>'
 
-    titulo, pontos = avaliar(vem, vai)
+    r = avaliacao.avaliar(vem, vai, para["elenco"], regras)
+    titulo = f"nota {avaliacao.num(r['nota'])} de 10. {r['titulo']}"
+    blocos = [(n, r[k]) for n, k in (("Contra", "contra"), ("A favor", "favor")) if r[k]]
     ids = lambda lista: "-".join(str(j["id"]) for j in lista)
     link = f"{site}/#troca={proposta['para']}.{ids(vai)}.{proposta['de']}.{ids(vem)}"
-    html += f"<h3>Avaliação do sistema: {e(titulo)}</h3><ul>" + "".join(f"<li>{e(p)}</li>" for p in pontos) + "</ul>"
+    html += f"<h3>Avaliação do sistema: {e(titulo)}</h3>"
+    for nome, pontos in blocos:
+        html += f"<p><b>{nome}</b></p><ul>" + "".join(f"<li>{e(p)}</li>" for p in pontos) + "</ul>"
     html += "<p><small>É uma estimativa a partir das estatísticas. A decisão é sua.</small></p>"
 
     def tabela(titulo_tabela, a, b, cab_a, cab_b, periodo):
@@ -121,5 +87,5 @@ def montar(proposta, times, site):
             a, b = vem[i:i + 1], vai[i:i + 1]
             html += tabela(f"{nomes(a) or '—'} x {nomes(b) or '—'}", a, b, nomes(a) or "—", nomes(b) or "—", "ano")
     html += f'<p><a href="{e(link)}"><b>Abrir no simulador</b></a></p>'
-    texto = "\n".join(base + ["", f"Avaliação: {titulo}"] + pontos + ["", f"Ver e responder: {link}"])
+    texto = "\n".join(base + ["", f"Avaliação: {titulo}"] + [x for n, pts in blocos for x in [f"{n}:", *(f"- {p}" for p in pts)]] + ["", f"Ver e responder: {link}"])
     return texto, html

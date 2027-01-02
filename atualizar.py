@@ -4,6 +4,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from statistics import mean, median, pstdev
 
+import avaliacao
+
 LIGA, ANO = 438866, 2027
 
 
@@ -335,6 +337,14 @@ def classificacao(times, semanas, vagas, atual, vezes=4000):
             "playoffs": sorted(chave, key=lambda j: j["semana"])}
 
 
+def agenda(liga):
+    """{time da NBA: {dia da temporada: data do jogo}}, até o fim da temporada do fantasy."""
+    from espn_api.basketball.constant import PRO_TEAM_MAP
+    return {PRO_TEAM_MAP[i]: {int(n): datetime.fromtimestamp(g[0]["date"] / 1000) for n, g in jogos.items()
+                              if g and int(n) <= liga.finalScoringPeriod}
+            for i, jogos in liga.pro_schedule.items() if i in PRO_TEAM_MAP and jogos}
+
+
 if __name__ == "__main__":
     from espn_api.basketball import League
     import historico, mensagens
@@ -357,10 +367,16 @@ if __name__ == "__main__":
         if j["id"] in ult_jog:
             j["st"]["ult"] = ult_jog[j["id"]]
 
+    agora = datetime.now()  # mesmo relógio das datas da agenda
+    extras = {p.playerId: {"proj": (p.stats.get(f"{ANO}_projected") or {}).get("applied_avg"),
+                           "volta": p.expected_return_date, "elegivel": p.eligibleSlots}
+              for p in [p for t in liga.teams for p in t.roster] + agentes}
+    regras = avaliacao.preparar(times, livres, agenda(liga), avaliacao.registros(boxes), hoje, agora, extras)
+
     nomes = {t["id"]: t["nome"] for t in times}
     dados = {"liga": liga.settings.name,
              "atualizado": datetime.now(timezone.utc).isoformat(),
-             "times": times, "livres": livres,
+             "times": times, "livres": livres, "regras": regras,
              "premios": premios(boxes, anterior, nomes),
              "classificacao": classificacao(liga.teams, liga.settings.reg_season_count,
                                             liga.settings.playoff_team_count, liga.currentMatchupPeriod)}
@@ -385,7 +401,7 @@ if __name__ == "__main__":
     for t in dados["times"]:
         del t["recados"]  # os recados são privados: ficam só no banco de dados
     Path("site").mkdir(exist_ok=True)
-    for arquivo in ("index.html", "app.js", "config.js", "frases.json"):
+    for arquivo in ("index.html", "app.js", "avaliacao.js", "config.js", "frases.json"):
         shutil.copy(arquivo, f"site/{arquivo}")
     anos = json.loads(historico.ARQUIVO.read_text(encoding="utf-8")) if historico.ARQUIVO.exists() else {}
     anos[str(ANO)] = historico.temporada(liga.teams, [j for d in sorted(boxes) for j in boxes[d]], ANO, False)
