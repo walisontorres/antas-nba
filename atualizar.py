@@ -385,7 +385,7 @@ if __name__ == "__main__":
     for t in dados["times"]:
         del t["recados"]  # os recados são privados: ficam só no banco de dados
     Path("site").mkdir(exist_ok=True)
-    for arquivo in ("index.html", "app.js", "config.js", "frases.json"):
+    for arquivo in ("index.html", "estilo.css", "app.js", "config.js", "frases.json"):
         shutil.copy(arquivo, f"site/{arquivo}")
     anos = json.loads(historico.ARQUIVO.read_text(encoding="utf-8")) if historico.ARQUIVO.exists() else {}
     anos[str(ANO)] = historico.temporada(liga.teams, [j for d in sorted(boxes) for j in boxes[d]], ANO, False)
