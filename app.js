@@ -23,7 +23,14 @@ const machucado = j => j?.lesao ? ' <span class="tag neg">Lesão</span>' : '';
 
 /* ---------- Vestiário ---------- */
 const AGRADOS = {folga: 'Folga', festa: 'Festa do elenco', elogio: 'Elogio em público', conversa: 'Conversa', presente: 'Presente'};
-const escudo = t => `<span class="escudo">${esc(t.nome.split(' ').map(p => p[0]).join('').slice(0, 3))}${t.logo ? `<img src="${esc(t.logo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+// logo escolhido pelo GM; se não abrir (a ESPN bloqueia os enviados por lá), usa o da franquia da NBA, e por último as iniciais
+const SIGLAS = {hawks: 'atl', celtics: 'bos', nets: 'bkn', hornets: 'cha', bulls: 'chi', cavaliers: 'cle', mavericks: 'dal', nuggets: 'den', pistons: 'det', warriors: 'gs', rockets: 'hou', pacers: 'ind', clippers: 'lac', lakers: 'lal', grizzlies: 'mem', heat: 'mia', bucks: 'mil', timberwolves: 'min', pelicans: 'no', knicks: 'ny', thunder: 'okc', magic: 'orl', '76ers': 'phi', suns: 'phx', blazers: 'por', kings: 'sac', spurs: 'sa', raptors: 'tor', jazz: 'utah', wizards: 'wsh'};
+const daFranquia = (t, mapa) => t.nome.toLowerCase().split(/\s+/).map(p => Object.hasOwn(mapa, p) && mapa[p]).find(Boolean);
+const escudo = t => {
+  const sigla = daFranquia(t, SIGLAS), nba = sigla ? `https://a.espncdn.com/i/teamlogos/nba/500/${sigla}.png` : '';
+  const fontes = [t.logo, nba].filter(Boolean);
+  return `<span class="escudo">${esc(t.nome.trim().split(/\s+/).map(p => p[0]).join('').slice(0, 3))}${fontes.length ? `<img src="${esc(fontes[0])}" data-reserva="${esc(fontes[1])}" alt="" referrerpolicy="no-referrer" onerror="const r=this.dataset.reserva;this.dataset.reserva='';r?this.src=r:this.remove()">` : ''}</span>`;
+};
 const reacaoAgrado = (a, j) => {
   const estado = j?.lesao ? 'lesao' : j?.jb >= 2 ? 'banco' : j?.humor < 40 ? 'chateado' : 'ok';
   return sorteia(F.agrados[a.tipo][estado], a.id);
@@ -62,7 +69,7 @@ const UNIFORMES = {
   wizards: ['#e31837', 'WASHINGTON', '#fff', '#fff', '#002b5c', '#002b5c']
 };
 // time fora da NBA: cor própria e o nome dele no peito
-const uniforme = t => t.nome.toLowerCase().split(/\s+/).map(p => Object.hasOwn(UNIFORMES, p) && UNIFORMES[p]).find(Boolean)
+const uniforme = t => daFranquia(t, UNIFORMES)
   || [`hsl(${(t.id * 47) % 360} 62% 38%)`, t.nome.trim().toUpperCase(), '#fff', '#fff', '', '#ffd36b'];
 // cores do placar: a da franquia, com texto claro ou escuro conforme o contraste
 const coresTime = t => {
